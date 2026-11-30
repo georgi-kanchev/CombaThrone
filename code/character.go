@@ -79,7 +79,7 @@ func InitCharacters() {
 
 	Characters[char.Adventurer] = NewCharacter(geometry.NewRoundedRectangle(0, 6, 18, 34, 0, 1),
 		Values{Name: "Adventurer", Role: role.Defender, MaxHealth: 20, MoveSpeed: 20,
-			ActPoints: 1, ActTimer: 3.0, ReviveTimer: 20.0},
+			ActPoints: 1, ActTimer: 3.0, ActRange: 1, ReviveTimer: 20.0},
 		"Rolls behind an 🟥"+Tags[icon.Unit]+"enemy⬜.", nil, nil)
 
 	Characters[char.Dummy] = NewCharacter(geometry.NewRoundedRectangle(0, 6, 24, 34, 0, 1),
@@ -88,7 +88,7 @@ func InitCharacters() {
 	Characters[char.Miner] = NewCharacter(geometry.NewRoundedRectangle(0, 6, 18, 35, 0, 1),
 		Values{Name: "Miner", Wage: 20, Role: role.Fighter, MaxHealth: 15, MoveSpeed: 20,
 			ActPoints: 2, ActTimer: 2.0, ActRange: 1, ReviveTimer: 10.0},
-		"🟩"+Tags[icon.Plus]+"🟧"+"8 "+Tags[icon.Wound]+"damage ⬜against "+Tags[icon.Door]+"entrances.", nil, nil)
+		"🟧"+Tags[icon.Plus]+"8 "+Tags[icon.Wound]+"damage ⬜against "+Tags[icon.Door]+"entrances.", nil, nil)
 	Characters[char.Cook] = NewCharacter(geometry.NewRoundedRectangle(0, 0, 18, 35, 0, 1),
 		Values{Name: "Cook", Wage: 10, Role: role.Supplier, MoveSpeed: 15,
 			ActPoints: 10, ActTimer: 10.0, ActRange: 1, ReviveTimer: 10.0},
@@ -97,7 +97,7 @@ func InitCharacters() {
 	Characters[char.Bowyer] = NewCharacter(geometry.NewRoundedRectangle(0, 7, 18, 35, 0, 1),
 		Values{Name: "Bowyer", Wage: 40, Role: role.Backliner, MaxHealth: 10, MoveSpeed: 15,
 			ActPoints: 4, ActTimer: 2.0, ActRange: 6, ReviveTimer: 10.0},
-		"🟩"+Tags[icon.Plus]+"🌗🟧2 "+Tags[icon.Range]+"range ⬜when 🌗🟨"+Tags[icon.Speed]+"grounded⬜.",
+		"🌗🟧"+Tags[icon.Plus]+"2 "+Tags[icon.Range]+"range ⬜when 🌗🟨"+Tags[icon.Speed]+"grounded⬜.",
 		new(ShotInfo{Kind: proj.Arrow, ParabolaMultiplier: 1, Speed: 1}),
 		new(CharSounds{ActTrigger: sound.Bow, HitGround: sound.ShotGround,
 			HitFlesh: sound.ShotFlesh, HitWood: sound.ShotWood, HitMetal: sound.ShotMetal}))
@@ -106,10 +106,10 @@ func InitCharacters() {
 			ActTimer: 5.0, ActRange: 1, ReviveTimer: 20.0}, "Pushes the 🟥"+Tags[icon.Unit]+"enemy⬜ in front.", nil, nil)
 	Characters[char.Kid] = NewCharacter(geometry.NewRoundedRectangle(0, 4, 12, 24, 0, 1),
 		Values{Name: "Kid", Wage: 20, Role: role.Collector, MoveSpeed: 20, ActPoints: 1, ReviveTimer: 20.0},
-		"🟩"+Tags[icon.Plus]+"🌗🟨20 "+Tags[icon.Speed]+"speed⬜ when 🟧"+Tags[icon.Collector]+"empty handed⬜.", nil, nil)
+		"🌗🟨"+Tags[icon.Plus]+"20 "+Tags[icon.Speed]+"speed⬜ when 🟧"+Tags[icon.Collector]+"empty handed⬜.", nil, nil)
 	Characters[char.Fisherman] = NewCharacter(geometry.NewRoundedRectangle(-4, 6, 20, 35, 0, 1),
 		Values{Name: "Fisherman", Wage: 20, Role: role.Griefer, MoveSpeed: 15, ActTimer: 15.0, ReviveTimer: 20.0},
-		"Hooks up ⬜a 🌗🟨"+Tags[icon.Speed]+"passing by 🟥"+Tags[icon.Unit]+"enemy⬜.", nil, nil)
+		"Hooks up ⬜a lane a 🌗🟨"+Tags[icon.Speed]+"passing by 🟥"+Tags[icon.Unit]+"enemy⬜.", nil, nil)
 	Characters[char.Horse] = NewCharacter(geometry.NewRoundedRectangle(0, 8, 48, 32, 0, 0.5),
 		Values{Name: "Horse", Wage: 20, Role: role.Supplier, MoveSpeed: 60, ActPoints: 20, ActRange: 3, ReviveTimer: 20.0},
 		"🟧"+Tags[icon.Supplier]+"Speeds up 🌗🟧"+Tags[icon.Range]+"nearby 🟩"+Tags[icon.Unit]+"allies⬜.", nil, nil)
@@ -128,22 +128,22 @@ func InitCharacters() {
 	Characters[char.Spearlin] = NewCharacter(geometry.NewRoundedRectangle(-2, 0, 18, 30, 0, 1),
 		Values{Name: "Spearlin", Wage: 20, Role: role.Fighter,
 			MaxHealth: 12, MoveSpeed: 25, ActPoints: 2, ActTimer: 1.5, ActRange: 1, ReviveTimer: 20.0},
-		"🟩"+Tags[icon.Plus]+"🟧"+"2 "+Tags[icon.Wound]+"damage ⬜against "+Tags[icon.Defender]+"Defenders.", nil,
+		"🟧"+Tags[icon.Plus]+"2 "+Tags[icon.Wound]+"damage ⬜against "+Tags[icon.Defender]+"Defenders.", nil,
 		new(CharSounds{ActStart: sound.SwingLight, HitFlesh: sound.Stab, HitWood: sound.HitWood, HitMetal: sound.HitMetal}))
 	Characters[char.Arbalestier] = NewCharacter(geometry.NewRoundedRectangle(-2, 0, 18, 30, 0, 1),
 		Values{Name: "Arbalestier", Wage: 20, Role: role.Backliner,
 			MaxHealth: 12, MoveSpeed: 25, ActPoints: 6, ActTimer: 3.0, ActRange: 4, ReviveTimer: 20.0},
-		"🟩"+Tags[icon.Plus]+"🟧"+"2 "+Tags[icon.Wound]+"damage ⬜against "+Tags[icon.Defender]+"Defenders.",
+		"🟧"+Tags[icon.Plus]+"2 "+Tags[icon.Wound]+"damage ⬜against "+Tags[icon.Defender]+"Defenders.",
 		new(ShotInfo{ParabolaMultiplier: 0.2, Speed: 2}), nil)
 	Characters[char.Stabber] = NewCharacter(geometry.NewRoundedRectangle(-4, 7, 20, 33, 0, 1),
 		Values{Name: "Stabber", Wage: 20, Role: role.Fighter,
 			MaxHealth: 16, MoveSpeed: 20, ActPoints: 2, ActTimer: 1.0, ActRange: 1, ReviveTimer: 30.0},
-		"🟩"+Tags[icon.Plus]+"🟧"+"2 "+Tags[icon.Wound]+"damage ⬜upon killing an 🟥"+Tags[icon.Unit]+"enemy⬜.", nil,
+		"🟧"+Tags[icon.Plus]+"2 "+Tags[icon.Wound]+"damage ⬜upon killing an 🟥"+Tags[icon.Unit]+"enemy⬜.", nil,
 		new(CharSounds{ActStart: sound.SwingLight, HitFlesh: sound.Stab, HitWood: sound.HitWood, HitMetal: sound.HitMetal}))
 	Characters[char.Gunner] = NewCharacter(geometry.NewRoundedRectangle(-1, 7, 20, 33, 0, 1),
 		Values{Name: "Gunner", Wage: 20, Role: role.Backliner,
 			MaxHealth: 14, MoveSpeed: 20, ActPoints: 8, ActTimer: 8.0, ActRange: 8, ReviveTimer: 30.0},
-		"🟩"+Tags[icon.Plus]+"🟧"+"4 "+Tags[icon.Wound]+"damage⬜ 🟥"+Tags[icon.Plus]+"🌗🟪3s "+Tags[icon.Hourglass]+"rest⬜"+
+		"🟧"+Tags[icon.Plus]+"4 "+Tags[icon.Wound]+"damage⬜ 🌗🟪"+Tags[icon.Plus]+"3s "+Tags[icon.Hourglass]+"rest⬜"+
 			" when melee vs 🟥"+Tags[icon.Unit]+"enemy⬜.",
 		new(ShotInfo{ParabolaMultiplier: 0.05, Speed: 3.5, Kind: proj.SmallBullet}), nil)
 	Characters[char.Vulture] = NewCharacter(geometry.NewRoundedRectangle(0, 0, 32, 32, 0, 1),
@@ -152,7 +152,7 @@ func InitCharacters() {
 			"nearby 🌗🟦"+Tags[icon.Revive]+"revive⬜ twice as fast.", nil, nil)
 	Characters[char.Raven] = NewCharacter(geometry.NewRoundedRectangle(0, 4, 30, 24, 0, 1),
 		Values{Name: "Raven", Wage: 20, Role: role.Griefer, MoveSpeed: 40, ActPoints: 10, ActRange: 3, ReviveTimer: 20.0},
-		"🟥"+Tags[icon.Minus]+"🟧10 "+Tags[icon.Wound]+"damage⬜ to 🌗🟧"+Tags[icon.Range]+"nearby 🟥"+
+		"🟧"+Tags[icon.Minus]+"10 "+Tags[icon.Wound]+"damage⬜ to 🌗🟧"+Tags[icon.Range]+"nearby 🟥"+
 			Tags[icon.Unit]+"enemies⬜.", nil, nil)
 	Characters[char.Snake] = NewCharacter(geometry.NewRoundedRectangle(0, 0, 30, 18, 0, 1),
 		Values{Name: "Snake", Wage: 20, Role: role.Griefer, MoveSpeed: 10, ActPoints: 10, ActRange: 3, ReviveTimer: 10.0},
@@ -202,7 +202,7 @@ func InitCharacters() {
 	Characters[char.Shaman] = NewCharacter(geometry.NewRoundedRectangle(-1, 9, 20, 30, 0, 1),
 		Values{Name: "Shaman", Wage: 20, Role: role.Backliner,
 			MaxHealth: 14, MoveSpeed: 20, ActPoints: 5, ActTimer: 5.0, ActRange: 5, ReviveTimer: 30.0},
-		"Hitting an 🟥"+Tags[icon.Unit]+"enemy⬜ causes 🟥"+Tags[icon.Minus]+"🟧5 "+Tags[icon.Wound]+"damage⬜ for 3s.",
+		"Hitting an 🟥"+Tags[icon.Unit]+"enemy⬜ causes 🟧"+Tags[icon.Minus]+"5 "+Tags[icon.Wound]+"damage⬜ for 3s.",
 		new(ShotInfo{ParabolaMultiplier: 0.4, Speed: 2.0, Kind: proj.MediumSpit, Tint: color.TagHex("#ccf61f")}), nil)
 
 	for i, c := range Characters {

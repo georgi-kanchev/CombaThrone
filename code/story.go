@@ -2,6 +2,7 @@ package game
 
 import (
 	char "game/code/constants/character"
+	"game/code/constants/effect"
 	"game/code/constants/emotion"
 	"game/code/constants/icon"
 	"game/code/constants/lane"
@@ -12,6 +13,7 @@ import (
 	"game/code/constants/splash"
 	"game/code/constants/state"
 	"game/code/constants/team"
+	"game/code/constants/zone"
 	"pure-game-kit/packages/assets"
 	"pure-game-kit/packages/execution/condition"
 	"pure-game-kit/packages/geometry"
@@ -26,12 +28,11 @@ import (
 	"pure-game-kit/packages/utility/time"
 )
 
-const STORY_HOVER, STORY_STATS, STORY_BENCH, STORY_SUMMON = 40, 43, 47, 49
+const STORY_HOVER, STORY_STATS, STORY_BENCH, STORY_SUMMON, STORY_BOWYER, STORY_SMITH, STORY_COOK = 40, 43, 47, 49, 66, 69, 75
 
 var Story int
 
 func UpdateStory() {
-
 	var panel = geometry.NewArea(-TileSize*5, -TileSize*3.5, TileSize*7.5, TileSize*2.5)
 	if Screen == screen.Scene {
 		panel.X, panel.Y = 0, -TileSize/2
@@ -41,6 +42,12 @@ func UpdateStory() {
 	}
 
 	storyTimer += DeltaTimeScaled()
+
+	if CurrentZone.Kind == zone.Field {
+		for _, u := range Units {
+			u.ApplyEffect(effect.Tutorial)
+		}
+	}
 
 	switch Story {
 	case 0:
@@ -80,7 +87,7 @@ func UpdateStory() {
 		ScreenFade.GoTo(0, nil, 255).Wait(0.2).GoTo(2.5, nil, 0)
 
 		storyFisherman = NewUnit(char.Fisherman, team.Enemy, lane.MiddleOff)
-		storyFisherman.X, storyFisherman.Values.MoveSpeed = 0, 30
+		storyFisherman.X = 0
 		Units = append(Units, storyFisherman)
 
 		storySetPanel("When indicated by "+Tags[icon.ArrowRight]+", click on this panel or press any key to continue. ", 0, 0, 0, 0)
@@ -96,7 +103,6 @@ func UpdateStory() {
 
 		if storyJustContinued(panel) {
 			storyAdventurer = NewUnit(char.Adventurer, team.Ally, lane.Middle)
-			storyAdventurer.Values.MoveSpeed = 30
 			Player.Units[0] = storyAdventurer
 			Units = append(Units, storyAdventurer)
 			storySetPanel("", 0, 0, 0, 0)
@@ -184,7 +190,6 @@ func UpdateStory() {
 		storyFisherman.ActTimer, storyAdventurer.Values.DisablesTimer = storyFisherman.Values.ActTimer, 1
 		if !storyFisherman.IsOutsideOwnBase() {
 			storyMiner = NewUnit(char.Miner, team.Enemy, lane.Middle)
-			storyMiner.Values.MoveSpeed = 30
 			Units = append(Units, storyMiner)
 			storyNext()
 		}
@@ -293,7 +298,7 @@ func UpdateStory() {
 		storyAdventurer.Values.DisablesTimer, storyMiner.Values.DisablesTimer = 1, 1
 		if storyJustContinued(panel) {
 			storySetPanel("➡🟨I... I meant for fighting those creatures, dummy. Show me your combat skills.",
-				char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+				char.Adventurer, char.Miner, emotion.Calm, emotion.Happy)
 			storyNext()
 		}
 	case 37:
@@ -333,18 +338,17 @@ func UpdateStory() {
 		storyAdventurer.Values.DisablesTimer, storyMiner.Values.DisablesTimer = 1, 1
 		if storyJustContinued(panel) {
 			storySetPanel("⬅🟨Let's test your reactions. THINK FAST!!", char.Miner, char.Adventurer, emotion.Talk, emotion.Calm)
-			storyDummy = NewUnit(char.Dummy, team.Enemy, lane.Middle)
-			Units = append(Units, storyDummy)
+			storyDummy1 = NewUnit(char.Dummy, team.Enemy, lane.Middle)
+			Units = append(Units, storyDummy1)
 			storyNext()
 		}
 	case STORY_STATS:
-		storyAdventurer.Values.DisablesTimer, storyMiner.Values.DisablesTimer = 1, 1
-		storyDummy.X = storyAdventurer.X + 12
+		storyDummy1.X = storyAdventurer.X + 12
 		storyNext()
 	case 44:
 		storyAdventurer.Values.DisablesTimer, storyMiner.Values.DisablesTimer = 1, 1
 		if storyAdventurer.UnitBehind != nil {
-			storyAdventurer.AffectHealth(-(storyAdventurer.Health + storyAdventurer.Values.ActPoints), true, storyDummy)
+			storyAdventurer.AffectHealth(-(storyAdventurer.Health + storyAdventurer.Values.ActPoints), true, storyDummy1)
 			storyNext()
 		}
 	case 45:
@@ -357,8 +361,8 @@ func UpdateStory() {
 	case 46:
 		storyAdventurer.HurtTimer, storyMiner.Values.DisablesTimer = 0, 1
 		if storyJustContinued(panel) {
-			storySetPanel("⬅🟨Danger can come from anywhere at any time, milady. "+
-				"Death is part of life. But we live on in other forms... and the beautiful cycle continues...",
+			storySetPanel("⬅🟨Danger can come from anywhere at any time, milady. But don't worry! Dying in combat "+
+				"just takes you out of your role for little bit - nothing scary.",
 				char.Miner, char.Adventurer, emotion.Talk, emotion.Sad)
 			storyNext()
 		}
@@ -378,18 +382,8 @@ func UpdateStory() {
 		}
 	case STORY_SUMMON:
 		storyMiner.Values.DisablesTimer = 1
-		if condition.TrueEvery(2, 0xCFA) {
-			if SceneHUD.SummonIndex == 0 {
-				var summon = Bases[team.Ally].Entrances[1].SummonIndicator()
-				PlayCallForAction(summon.X, summon.Y)
-			} else {
-				var x, y = SceneHUD.UnitIconPosition(0)
-				PlayCallForAction(View.PointFromView(SceneHUD.View, x, y))
-			}
-		}
-
+		storySummonCFA(char.Adventurer, 1)
 		if storyAdventurer.State == state.Summoned {
-			storyAdventurer.Values.MoveSpeed = 30
 			storySetPanel("", 0, 0, 0, 0)
 			storyNext()
 		}
@@ -409,8 +403,8 @@ func UpdateStory() {
 	case 52:
 		storyAdventurer.Values.DisablesTimer, storyMiner.Values.DisablesTimer = 1, 1
 		if storyJustContinued(panel) {
-			storySetPanel("⬅🩵Me? A ⬜"+Tags[icon.Defender]+"Defender🩵? Cool, I like it! What does my role do?",
-				char.Adventurer, char.Miner, emotion.Happy, emotion.Calm)
+			storySetPanel("⬅🩵Me? A ⬜"+Tags[icon.Defender]+"Defender🩵? Cool, I like it! Besides the dying part - "+
+				"that feels unhealthy. What does my role do?", char.Adventurer, char.Miner, emotion.Happy, emotion.Calm)
 			storyNext()
 		}
 	case 53:
@@ -425,9 +419,9 @@ func UpdateStory() {
 		storyAdventurer.Values.DisablesTimer, storyMiner.Values.DisablesTimer = 1, 1
 		if storyJustContinued(panel) {
 			storySetPanel("➡⬜"+Tags[icon.Defender]+"Defenders🟨 push or slow lanes down. They 🟧"+
-				Tags[icon.Defender]+"block🟨 some incoming 🟧"+Tags[icon.Wound]+"damage🟨 from the ⬜"+Tags[icon.Fighter]+
-				"Fighters🟨 and ⬜"+Tags[icon.Backliner]+"Backliners🟨 but don't cause any themselves.",
-				char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+				Tags[icon.Defender]+"block🟨 some incoming 🟧"+Tags[icon.Wound]+"damage🟨 from 🟥"+Tags[icon.Unit]+
+				"enemy🟨 ⬜"+Tags[icon.Fighter]+"Fighters🟨 and ⬜"+Tags[icon.Backliner]+
+				"Backliners🟨 but don't cause any themselves.", char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
 			storyNext()
 		}
 	case 55:
@@ -442,7 +436,7 @@ func UpdateStory() {
 		if storyJustContinued(panel) {
 			storySetPanel("➡🟨We fight for ⬜"+Tags[icon.Glory]+"Glory🟨, madam! We lose some of it when an 🟥"+
 				Tags[icon.Unit]+"enemy🟨 or a stranger like you enters our base. Try it - get in our barrack! We don't bite!",
-				char.Adventurer, char.Miner, emotion.Calm, emotion.Happy)
+				char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
 			storyNext()
 		}
 	case 57:
@@ -451,7 +445,6 @@ func UpdateStory() {
 			storySetPanel("➡🟨Did I hear \"bite\"? The fish must be calling me!", 0, char.Fisherman, 0, emotion.Happy)
 			Units = collection.Remove(Units, storyFisherman)
 			storyFisherman = NewUnit(char.Fisherman, team.Enemy, lane.LowerOff)
-			storyFisherman.Values.MoveSpeed = 30
 			Units = append(Units, storyFisherman)
 			storyNext()
 		}
@@ -472,53 +465,146 @@ func UpdateStory() {
 			storySetPanel("🟩"+Tags[icon.Unit]+"Allies⬜ that reach the 🟥enemy base⬜ will 🌗🟦"+Tags[icon.Revive]+
 				"return⬜ after some time, as if they were to 🌗🟦"+Tags[icon.Revive]+"revive⬜. Their remaining 🌗🟩"+
 				Tags[icon.Health]+"health⬜ is subtracted from the 🟥enemy ⬜"+Tags[icon.Glory]+"Glory. The first team to have no "+
-				Tags[icon.Glory]+"Glory loses the battle.",
-				0, 0, 0, 0)
+				Tags[icon.Glory]+"Glory loses the battle.", 0, 0, 0, 0)
 			storyNext()
 		}
 	case 62:
 		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
 		if storyAdventurer.State == state.WaitingToBeSummoned {
-			Player.Units[1] = NewUnit(char.Bowyer, team.Ally, 0)
-			Player.Units[2] = NewUnit(char.Smith, team.Ally, 0)
-			Player.Units[3] = NewUnit(char.Cook, team.Ally, 0)
-			Player.Units[4] = NewUnit(char.Kid, team.Ally, 0)
-
-			storySetPanel("", 0, 0, 0, 0)
 			Units = append(Units, storyAdventurer)
 			storyAdventurer.Lane = lane.Middle
 			storyAdventurer.PrepareSpawn()
+			storyAdventurer.AffectHealth(-5, false, nil)
 			storyNext()
 		}
 	case 63:
 		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
 		if number.IsWithin(storyAdventurer.X, storyMiner.X, TileSize) {
-			storySetPanel("⬅🩵I made some friends inside. They agreed to help me on my upcoming journey you are preparing me for. "+
-				"My whistle is our signal!",
+			storySetPanel("⬅🩵I made some friends inside: the Smith, the Bowyer and the Cook with her Kid. "+
+				"They agreed to help me get to the mines. Would you joins us too?",
 				char.Adventurer, char.Miner, emotion.Talk, emotion.Calm)
 			storyNext()
 		}
 	case 64:
 		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
 		storyAdventurer.Values.DisablesTimer = 1
+		if storyJustContinued(panel) {
+			storySetPanel("➡🟨Of course but there are a few more things you should learn about. Let me tell you about their roles.",
+				char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+			storyMiner.Team = team.Ally
+			storyMiner.HealthBar.Team = team.Ally
+			storyMiner.IsReturning = true
+			storyNext()
+		}
+	case 65:
+		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
+		storyAdventurer.Values.DisablesTimer = 1
+		if storyJustContinued(panel) {
+			storySetPanel("➡"+Tags[icon.Fighter]+"Fighters🟨 like me are melee-ranged while ⬜"+Tags[icon.Backliner]+
+				"Backliners🟨 like the Bowyer are long-ranged. Summon him to see what he can do.",
+				char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+			storyBowyer = NewUnit(char.Bowyer, team.Ally, 0)
+			Player.Units[1] = storyBowyer
+			storyNext()
+		}
+	case STORY_BOWYER:
+		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
+		storyAdventurer.Values.DisablesTimer = 1
+		storySummonCFA(char.Bowyer, 1)
+		if storyBowyer.State == state.Summoned {
+			storySetPanel("", 0, 0, 0, 0)
+			storyNext()
+		}
+	case 67:
+		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
+		storyAdventurer.Values.DisablesTimer = 1
+		storyWaitFor(5.0)
+	case 68:
+		storySetPanel("➡🟨The Smith is a ⬜"+Tags[icon.Backliner]+"Defender🟨, just like you! Go ahead and summon him as well.",
+			char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+		storySmith = NewUnit(char.Smith, team.Ally, 0)
+		Player.Units[2] = storySmith
+		storyNext()
+	case STORY_SMITH:
+		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
+		storyAdventurer.Values.DisablesTimer = 1
+		storySummonCFA(char.Smith, 0)
+		if storySmith.State == state.Summoned {
+			storySetPanel("➡🟨The ⬜"+Tags[icon.Griefer]+"Griefers🟨, ⬜"+Tags[icon.Supplier]+"Suppliers🟨 and ⬜"+
+				Tags[icon.Collector]+"Collectors🟨 are passive roles. They interact with the combat indirectly on "+
+				"the side of each lane.", char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+			storyDummy2 = NewUnit(char.Dummy, team.Enemy, lane.Lower)
+			Units = append(Units, storyDummy2)
+			storyNext()
+		}
+	case 70:
+		storyDummy2.X = storyDummy1.X + 8
+		storyNext()
+	case 71:
+		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
+		storyAdventurer.Values.DisablesTimer = 1
+		if number.IsWithin(storySmith.X, storyFisherman.X, TileSize*4) {
+			storySetPanel("➡🟨My brother is a Fisherman ⬜"+Tags[icon.Griefer]+"Griefer🟨 - they tend to disable 🟥"+
+				Tags[icon.Unit]+"enemies🟨 or cause inconveniences for them.", char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+			storyNext()
+		}
+	case 72:
+		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
+		storyAdventurer.Values.DisablesTimer = 1
+		if storyFisherman.State == state.Moving {
+			storySetPanel("➡🟨These passive role side-laners cannot go into the 🟥enemy base🟨 and upon reaching it, they "+
+				"turn back towards their 🟩ally base🟨.", char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+			storyNext()
+		}
+	case 73:
+		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
+		storyAdventurer.Values.DisablesTimer = 1
+		if storyFisherman.IsReturning {
+			storySetPanel("➡⬜"+Tags[icon.Unit]+"Units🟨 on the same lane block each other from 🌗🟨"+Tags[icon.Speed]+"moving🟨. "+
+				"This can be advantageous or disadvantageous, depending on the situation.",
+				char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+			storyNext()
+		}
+	case 74:
+		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
+		storyAdventurer.Values.DisablesTimer = 1
+		if storyJustContinued(panel) {
+			storySetPanel("➡🟨Let's summon the Cook next.", char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+			storyCook = NewUnit(char.Cook, team.Ally, 0)
+			Player.Units[3] = storyCook
+			storyNext()
+		}
+	case STORY_COOK:
+		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
+		storyAdventurer.Values.DisablesTimer = 1
+		storySummonCFA(char.Cook, 1)
+		if storyCook.State == state.Summoned {
+			storySetPanel("", 0, 0, 0, 0)
+			storyNext()
+		}
+	case 76:
+		storyMiner.Values.DisablesTimer, storyFisherman.ActTimer = 1, storyFisherman.Values.ActTimer
+		storyAdventurer.Values.DisablesTimer = 1
+		if storyCook.State == state.ActTrigger {
+			storySetPanel("➡🟨She is a ⬜"+Tags[icon.Supplier]+"Supplier🟨. They tend to buff or heal 🟩"+Tags[icon.Unit]+"allies🟨.",
+				char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+			storyNext()
+		}
+	case 77:
+		storyMiner.Values.DisablesTimer, storyAdventurer.Values.DisablesTimer = 1, 1
+		if storyCook.IsReturning {
+			storySetPanel("➡🟨And for the last remaining side-lane role - the ⬜"+Tags[icon.Collector]+"Collector🟨. "+
+				"Time to summon the Kid.", char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+			storyNext()
+		}
+	case 78:
+		storyMiner.Values.DisablesTimer, storyAdventurer.Values.DisablesTimer = 1, 1
 	}
 
-	// storyAdventurer.Values.DisablesTimer, storyMiner.Values.DisablesTimer = 1, 1
-	// if storyJustContinued(panel) {
-	// 	storySetPanel("There are 6 roles in total:\n"+
-	// 		Tags[icon.Fighter]+"Fighter, "+Tags[icon.Backliner]+"Backliner, "+Tags[icon.Defender]+"Defender,\n"+
-	// 		Tags[icon.Griefer]+"Griefer, "+Tags[icon.Supplier]+"Supplier & "+Tags[icon.Collector]+"Collector.\n"+
-	// 		"The first 3 participate in the combat directly, while the second 3 do so indirectly.\n"+
-	// 		"The "+Tags[icon.Unit]+"unit hover info shows their role.", 0, 0, 0, 0)
-	// 	storyNext()
-	// }
+	// storyDummy2 = NewUnit(char.Dummy, team.Enemy, lane.Lower)
+	// Units = append(Units, storyDummy2)
 
-	// 	storyAdventurer.HurtTimer, storyMiner.Values.DisablesTimer = 0, 1
-	// 	if storyJustContinued(panel) {
-	// 		storyMiner.IsReturning = false
-	// 		storySetPanel(Tags[icon.Unit]+"Units that reach the end of the lane and enter the enemy base will "+
-	// 			"🌗🟦"+Tags[icon.Revive]+"return⬜ after some time.", 0, 0, 0, 0)
-	// 		storyNext()
+	// storyDummy2.X = storyFisherman.X - TileSize*6
 
 	if storyPortraitLeft != 0 {
 		gui.Image(storyPortraitLeft, geometry.NewArea(panel.X-panel.Width/2+TileSize, panel.Y, TileSize*2, TileSize*3), false)
@@ -537,7 +623,7 @@ func UpdateStory() {
 
 // private ========================================================
 
-var storyAdventurer, storyFisherman, storyMiner, storyDummy *Unit
+var storyAdventurer, storyFisherman, storyMiner, storyDummy1, storySmith, storyDummy2, storyBowyer, storyCook, storyKid *Unit
 var storyTimer float32
 var storyPortraitLeft, storyPortraitRight assets.ImageId
 var storyText text.Dynamic
@@ -582,4 +668,16 @@ func storyJustContinued(panel geometry.Area) bool {
 		PlaySound(sound.Button)
 	}
 	return result
+}
+func storySummonCFA(character char.Enum, lane int) {
+	if condition.TrueEvery(2, 0xCFA) {
+		var index = Player.UnitIndex(character)
+		if SceneHUD.SummonIndex == index {
+			var summon = Bases[team.Ally].Entrances[lane].SummonIndicator()
+			PlayCallForAction(summon.X, summon.Y)
+		} else {
+			var x, y = SceneHUD.UnitIconPosition(index)
+			PlayCallForAction(View.PointFromView(SceneHUD.View, x, y))
+		}
+	}
 }

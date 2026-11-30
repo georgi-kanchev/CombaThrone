@@ -51,7 +51,7 @@ var Behaviors = map[char.Enum]func(self *Unit){
 	char.Miner: func(self *Unit) {
 		var attackable, entrance = self.EnemyEntrance()
 		if attackable && entrance != nil && self.UnitFront == nil {
-			self.AddEffect(effect.Miner)
+			self.ApplyEffect(effect.Miner)
 		} else {
 			self.RemoveEffect(effect.Miner)
 		}
@@ -81,7 +81,7 @@ var Behaviors = map[char.Enum]func(self *Unit){
 	},
 	char.Bowyer: func(self *Unit) {
 		if self.State == state.Summoned && !self.IsGarrisoner() {
-			self.AddEffect(effect.Bowyer)
+			self.ApplyEffect(effect.Bowyer)
 		}
 	},
 	char.Smith: func(self *Unit) {
@@ -99,7 +99,7 @@ var Behaviors = map[char.Enum]func(self *Unit){
 	},
 	char.Kid: func(self *Unit) {
 		if len(self.Carrying) == 0 {
-			self.AddEffect(effect.Kid)
+			self.ApplyEffect(effect.Kid)
 		} else {
 			self.RemoveEffect(effect.Kid)
 		}
@@ -183,14 +183,14 @@ var Behaviors = map[char.Enum]func(self *Unit){
 
 		var eff = self.Effects[effect.Stabber] // accumulated effect from all kills
 		if eff == (Values{}) {
-			self.AddEffect(effect.Stabber)
+			self.ApplyEffect(effect.Stabber)
 			eff = self.Effects[effect.Stabber]
 		} else { // dmg accumulates on the unit effect itself for tooltip display but its dmg value should remain unchanged
 			self.Effects[effect.Stabber] = Effects[effect.Stabber] // so swap for original
 			self.TickEffect(effect.Stabber)                        // tick original
 			eff.ActPoints += Effects[effect.Stabber].ActPoints     // accumulate the unit one
 		}
-		eff.EffectInfo = text.New("🟩", Tags[icon.Plus], "🟧", eff.ActPoints, " ", Tags[icon.Wound], "damage ⬜(Self)")
+		eff.EffectInfo = text.New("🟧", Tags[icon.Plus], eff.ActPoints, " ", Tags[icon.Wound], "damage ⬜(Self)")
 		self.Effects[effect.Stabber] = eff // return back to unit
 	},
 	char.Gunner: func(self *Unit) {
@@ -198,15 +198,15 @@ var Behaviors = map[char.Enum]func(self *Unit){
 			self.RemoveEffect(effect.Gunner1)
 			self.RemoveEffect(effect.Gunner2)
 		} else {
-			self.AddEffect(effect.Gunner1)
-			self.AddEffect(effect.Gunner2)
+			self.ApplyEffect(effect.Gunner1)
+			self.ApplyEffect(effect.Gunner2)
 		}
 	},
 	char.Vulture: func(self *Unit) {
 		for _, u := range Units { // special roll-out instead of func applyEffectInRange()
 			if self != u && self.Team == u.Team && u.State == state.Decaying && self.Lane == u.Lane+1 {
 				if self.IsUnitInRange(u) {
-					u.AddEffect(effect.Vulture)               // effect is just for tooltip, no stats
+					u.ApplyEffect(effect.Vulture)             // effect is just for tooltip, no stats
 					u.Values.ReviveTimer -= DeltaTimeScaled() // applied here instead
 				} else {
 					u.RemoveEffect(effect.Vulture)
@@ -256,7 +256,7 @@ var Behaviors = map[char.Enum]func(self *Unit){
 					u.VelocityX = 150
 				}
 				u.VelocityY = -80
-				u.AddEffect(effect.Boar)
+				u.ApplyEffect(effect.Boar)
 				self.IsReturning = true
 			}
 		}
@@ -279,7 +279,7 @@ var Behaviors = map[char.Enum]func(self *Unit){
 			self.Values.DisablesTimer = 0.1
 			self.Values.MoveSpeed = self.Following.Values.MoveSpeed
 			if self.Following.IsAlive() {
-				self.Following.AddEffect(effect.Wolf)              // effect is just for tooltip, no stats
+				self.Following.ApplyEffect(effect.Wolf)            // effect is just for tooltip, no stats
 				self.Following.ActTimer -= DeltaTimeScaled() * 0.5 // applied here instead
 			}
 		}
@@ -292,13 +292,13 @@ var Behaviors = map[char.Enum]func(self *Unit){
 
 func behaviorGoblin(self *Unit) {
 	if self.UnitFront != nil && self.UnitFront.Values.Role == role.Defender {
-		self.AddEffect(effect.Goblin)
+		self.ApplyEffect(effect.Goblin)
 	} else {
 		self.RemoveEffect(effect.Goblin)
 	}
 
 	if self.ClosestEnemyInRange != nil && self.ClosestEnemyInRange.Values.Role == role.Defender {
-		self.AddEffect(effect.Goblin)
+		self.ApplyEffect(effect.Goblin)
 	} else {
 		self.RemoveEffect(effect.Goblin)
 	}
@@ -314,7 +314,7 @@ func (u *Unit) applyEffectInRange(effect effect.Enum, forTeam team.Enum, forLane
 
 		if u != unit && unit.Team == forTeam && unit.IsAlive() && correctLane && correctRole {
 			if u.IsUnitInRange(unit) {
-				unit.AddEffect(effect)
+				unit.ApplyEffect(effect)
 			} else {
 				unit.RemoveEffect(effect)
 			}

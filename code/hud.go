@@ -508,9 +508,12 @@ func (h *HUD) trySummon(lastSummonIndex int) {
 	var atLane lane.Enum
 
 	for i, e := range Bases[team.Ally].Entrances {
-		if (i == 0 || i == 2) && Story == STORY_SUMMON {
+		var story1 = (i == 0 || i == 2) && (Story == STORY_BOWYER || Story == STORY_SUMMON || Story == STORY_COOK)
+		var story2 = (i == 1 || i == 2) && Story == STORY_SMITH
+		if story1 || story2 {
 			continue
 		}
+
 		summon = e.SummonIndicator()
 		var dist = point.DistanceToPoint(summon.X, summon.Y, mx, my)
 		if dist < smallestDist && dist < TileSize*1.5 {

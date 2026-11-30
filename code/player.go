@@ -1,6 +1,9 @@
 package game
 
-import "game/code/constants/progress"
+import (
+	char "game/code/constants/character"
+	"game/code/constants/progress"
+)
 
 type PlayerState struct {
 	Progress     progress.Enum
@@ -26,4 +29,13 @@ func (p *PlayerState) GloryJustChanged() bool {
 
 func (p *PlayerState) Update() {
 	playerLastCoins = p.Coins
+}
+
+func (p *PlayerState) UnitIndex(char char.Enum) int {
+	for i, u := range p.Units {
+		if u != nil && u.Character == char {
+			return i
+		}
+	}
+	return -1
 }

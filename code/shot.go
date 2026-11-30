@@ -176,7 +176,7 @@ func (p *Shot) Update() {
 		if !p.Triggered && p.Shape.Overlaps(hb) && number.IsWithin(p.Z, u.Z, 0.2) {
 			p.trigger(0)
 			u.AffectHealth(-p.Value, true, p.Owner)
-			u.AddEffect(ShotsBase[p.Kind].Effect)
+			u.ApplyEffect(ShotsBase[p.Kind].Effect)
 			p.Hidden = true
 			PlaySound(Characters[p.Owner.Character].Sounds.HitFlesh)
 			return

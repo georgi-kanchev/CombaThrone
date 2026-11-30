@@ -44,10 +44,10 @@ func NewPickup(x float32, kind pickup.Enum, atLane lane.Enum) *Pickup {
 		data.Description = "Gives you 🟨" + Tags[icon.Coins] + "10 coins⬜. Not bad for a single coin, eh?"
 		data.Effect = func() { Player.Coins += 10 }
 	case pickup.Gem:
-		data.Description = "🟩" + Tags[icon.Plus] + "🌗🟩10 " + Tags[icon.Health] + "health⬜ to all 🟩" +
+		data.Description = "🌗🟩" + Tags[icon.Plus] + "10 " + Tags[icon.Health] + "health⬜ to all 🟩" +
 			Tags[icon.Unit] + "allies⬜."
 	case pickup.Crystal:
-		data.Description = "🟩" + Tags[icon.Plus] + "🟧10 damage⬜ to all 🟩" + Tags[icon.Unit] + "ally⬜ " +
+		data.Description = "🟧" + Tags[icon.Plus] + "10 damage⬜ to all 🟩" + Tags[icon.Unit] + "ally⬜ " +
 			Tags[icon.Fighter] + "Fighters and " + Tags[icon.Backliner] + "Rangers."
 	case pickup.Relic:
 		data.Description = "🌗🟦" + Tags[icon.Revive] + "Revives⬜ all 🌓⬜" + Tags[icon.Skull] +

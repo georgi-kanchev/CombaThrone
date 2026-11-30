@@ -185,7 +185,7 @@ func (u *Unit) PrepareSpawn() {
 	clear(u.Effects)
 
 	if u.IsGarrisoner() {
-		u.AddEffect(e.MoreRangeOnGarrison)
+		u.ApplyEffect(e.MoreRangeOnGarrison)
 	}
 
 	var col = Collisions[u.Lane]
@@ -314,8 +314,8 @@ func (u *Unit) AffectHealth(value int, particles bool, hurtBy *Unit) {
 	}
 }
 
-func (u *Unit) AddEffect(effect e.Enum) {
-	if effect == 0 { // name collision - i don't care
+func (u *Unit) ApplyEffect(effect e.Enum) {
+	if effect == e.NONE || (effect != e.Dead && !u.IsAlive()) || u.Character == char.Dummy {
 		return
 	}
 
@@ -327,7 +327,7 @@ func (u *Unit) AddEffect(effect e.Enum) {
 		u.TickEffect(effect)
 	} else if eff.EffectTimer != number.Infinity() {
 		u.RemoveEffect(effect) // this effect has a timer
-		u.AddEffect(effect)    // refresh it
+		u.ApplyEffect(effect)  // refresh it
 	}
 }
 func (u *Unit) TickEffect(effect e.Enum) {
@@ -710,8 +710,10 @@ func (u *Unit) actUponState() {
 		u.HealthBar.FadeOut(1.5)
 		u.VelocityX = 0
 
-		clear(u.Effects)
-		u.AddEffect(e.Dead)
+		for i := range u.Effects {
+			u.RemoveEffect(i)
+		}
+		u.ApplyEffect(e.Dead)
 		var eff = u.Effects[e.Dead]
 		eff.EffectInfo += " (" + Characters[u.LastHurtBy.Character].Values.Name + ")"
 		eff.EffectTimer = Characters[u.Character].Values.ReviveTimer
@@ -892,6 +894,9 @@ func (u *Unit) drawDisables() {
 
 		u.EffectsDynamic.Set()
 		for _, k := range u.EffectsKeysSorted {
+			if e.Enum(k) == e.Tutorial {
+				continue // hardcode no indicator above unit for tutorial speed, only on hover
+			}
 			u.EffectsDynamic.Append(u.Effects[e.Enum(k)].EffectIconText)
 
 			var eff = u.TimerIconEffect(e.Enum(k))

@@ -31,8 +31,7 @@ func NewHealthBar(width float32, team team.Enum, offLane bool) *HealthBar {
 	var bgr = graphics.NewShapeRectangle(0, 0, width, height, 0)
 	var fill = graphics.NewShapeRectangle(0, 0, 0, 0, 0)
 	var data = HealthBar{Team: team, Background: &bgr, Fill: &fill}
-	bgr.Details.FillColor, bgr.Details.BorderSize = color.Darken(fill.Details.FillColor, 0.9), 0
-	fill.Details.FillColor, fill.Details.BorderSize = teamColors[team], 0
+	bgr.Details.BorderSize, fill.Details.BorderSize = 0, 0
 
 	if !offLane {
 		var label = graphics.NewTextbox(0, 0, 50, 24, 0)
@@ -102,7 +101,9 @@ func (hb *HealthBar) Update(target geometry.Shape, health, maxHealth int, mask g
 	hb.Fill.Width = number.Map(float32(max(health, 0)), 0, float32(maxHealth), 0, hb.Background.Width-border)
 	hb.Fill.Height = hb.Background.Height - border
 	hb.Fill.X, hb.Fill.Y = hb.Background.X-hb.Background.Width/2+hb.Fill.Width/2+border/2, hb.Background.Y
+	hb.Fill.Details.FillColor = teamColors[hb.Team]
 
+	hb.Background.Details.FillColor = color.Darken(teamColors[hb.Team], 0.9)
 	hb.Background.Mask, hb.Fill.Mask = mask, mask
 	View.DrawObject(hb.Background)
 

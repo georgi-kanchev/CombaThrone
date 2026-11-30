@@ -191,7 +191,7 @@ func splashUpdateWatershield(self *Splash) {
 		if self.Values.Timer < 0.2 {
 			self.Owner.RemoveEffect(effect.Aquaweaver)
 		} else {
-			self.Owner.AddEffect(effect.Aquaweaver)
+			self.Owner.ApplyEffect(effect.Aquaweaver)
 		}
 	}
 }
