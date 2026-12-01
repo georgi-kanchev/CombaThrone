@@ -43,7 +43,6 @@ func NewHealthBar(width float32, team team.Enum, offLane bool) *HealthBar {
 		var glory, dmg = label, fill // copy
 		glory.Details.TextLineHeight, glory.Details.OutlineSize = 10, 0.45
 		glory.Height = 20
-		glory.Details.Tint = teamColors[team]
 
 		data.Label, data.Glory, data.Damage = &label, &glory, &dmg
 	}
@@ -142,6 +141,7 @@ func (hb *HealthBar) Update(target geometry.Shape, health, maxHealth int, mask g
 		var targetX, targetY = View.PointFromView(SceneHUD.View, SceneHUD.TeamGlory[1-hb.Team].X, SceneHUD.TeamGlory[1-hb.Team].Y)
 		hb.Glory.X = number.Map(easing.CircOut(progress), 0, 1, hb.StartX, targetX)
 		hb.Glory.Y = number.Map(easing.CubicIn(progress), 0, 1, hb.StartY, targetY)
+		hb.Glory.Details.Tint = teamColors[hb.Team]
 
 		const riseEnd, fallStart = 0.5, 0.75
 		if progress < riseEnd { // smooth rise in

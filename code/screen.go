@@ -113,7 +113,10 @@ func AlignView() {
 	View.FitSize(CurrentZone.Ground.Width, 0)
 	var _, h = View.Size()
 	View.X, View.Y = 0, (bly-h/2)-2
-	// View.Zoom = 4 // for debug purposes
+
+	if DebugMode == DebugGame {
+		View.Zoom = 4 // for debug purposes
+	}
 }
 func DimScreenUI() {
 	gui.Rectangle(color.RGBA(0, 0, 0, 180), gui.AreaHUD(0.5, 0.5, 1, 1), geometry.Area{}, true) // dim popup background

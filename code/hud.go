@@ -12,6 +12,7 @@ import (
 	"game/code/constants/screen"
 	"game/code/constants/state"
 	"game/code/constants/team"
+	"game/code/constants/zone"
 	"pure-game-kit/packages/assets"
 	"pure-game-kit/packages/geometry"
 	"pure-game-kit/packages/graphics"
@@ -147,7 +148,7 @@ func (h *HUD) UpdateBack() {
 			mouse.SetCursor(cursor.Hand)
 			p.DrawTooltip(true)
 
-			if mouse.IsAnyButtonJustPressed() {
+			if mouse.IsAnyButtonJustPressed() && p.Effect != nil {
 				p.Effect()
 			}
 		}
@@ -174,7 +175,7 @@ func (h *HUD) UpdateFront() {
 				break
 			}
 		}
-		if !unitHovered && Story > 100 {
+		if !unitHovered && CurrentZone.Kind != zone.Field {
 			for _, p := range Pickups {
 				if p != nil && p.ContainsPoint(View.MousePosition()) {
 					p.DrawTooltip(false)
@@ -508,7 +509,7 @@ func (h *HUD) trySummon(lastSummonIndex int) {
 	var atLane lane.Enum
 
 	for i, e := range Bases[team.Ally].Entrances {
-		var story1 = (i == 0 || i == 2) && (Story == STORY_BOWYER || Story == STORY_SUMMON || Story == STORY_COOK)
+		var story1 = (i == 0 || i == 2) && (Story == STORY_BOWYER || Story == STORY_SUMMON || Story == STORY_COOK || Story == STORY_KID)
 		var story2 = (i == 1 || i == 2) && Story == STORY_SMITH
 		if story1 || story2 {
 			continue

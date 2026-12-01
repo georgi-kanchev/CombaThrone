@@ -190,7 +190,7 @@ func (u *Unit) PrepareSpawn() {
 
 	var col = Collisions[u.Lane]
 	var hb = u.Hitbox()
-	var laneY = col[0].Y - col[0].Height/2 - hb.Height/2
+	var laneY = col[0].Y - col[0].Height/2 - hb.Height/2 - 8
 	switch u.Lane {
 	case lane.Lower, lane.LowerOff:
 		u.X, u.Y = TileSize*9.8, laneY
@@ -199,7 +199,7 @@ func (u *Unit) PrepareSpawn() {
 	case lane.Upper, lane.UpperOff:
 		u.X, u.Y = TileSize*7.8, laneY
 	case lane.Garrison1, lane.Garrison2, lane.Garrison3:
-		u.X, u.Y = CurrentZone.Ground.Width/2+u.Width/2, laneY-32
+		u.X, u.Y = CurrentZone.Ground.Width/2+u.Width/2, laneY-24
 	case lane.GarrisonPlus1, lane.GarrisonPlus2, lane.GarrisonPlus3:
 		u.X, u.Y = PointAtCell(18.5, 3)
 	}
