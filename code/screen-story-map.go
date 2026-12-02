@@ -4,7 +4,9 @@ import (
 	char "game/code/constants/character"
 	"game/code/constants/emotion"
 	"game/code/constants/progress"
+	"game/code/constants/sound"
 	"pure-game-kit/packages/assets"
+	"pure-game-kit/packages/execution/condition"
 	"pure-game-kit/packages/geometry"
 	"pure-game-kit/packages/graphics"
 	"pure-game-kit/packages/gui"
@@ -61,12 +63,11 @@ func UpdateStoryMap() {
 	gui.Scale = View.Zoom
 	gui.ScaleNinePatches = gui.Scale
 
+	UpdateStory()
 	if storyText.Get() == "" {
 		SceneHUD.UpdateBack()
 		SceneHUD.UpdateScore()
 		SceneHUD.UpdateFront()
-	} else {
-		UpdateStory()
 	}
 
 	var hovered, cur = geometry.Shape{}, progress.Start
@@ -113,6 +114,25 @@ func MoveOnMap(targetX, targetY float32) {
 		var x1, y1, x2, y2 = storyMapPath[i-2], storyMapPath[i-1], storyMapPath[i], storyMapPath[i+1]
 		var dist = point.DistanceToPoint(x1, y1, x2, y2)
 		storyMapMoveTween.GoTo(dist/50, nil, x2, y2)
+	}
+}
+
+func WaitForInputOnMap() {
+	for i := progress.Tutorial; i <= progress.Underground; i++ {
+		var p = storyMapProgressPoints[i]
+		p.Width, p.Height = TileSize*1.4, TileSize*1.4
+
+		var hovered = p.ContainsPoint(View.MousePosition())
+		if mouse.IsAnyButtonJustPressed() && hovered && Player.Progress == i && TimeScale > 0 {
+			MoveOnMap(p.X, p.Y)
+			storyNext()
+			PlaySound(sound.Button)
+		}
+	}
+
+	if condition.TrueEvery(2, 0xCFA) {
+		var p = storyMapProgressPoints[Player.Progress]
+		PlayCallForAction(p.X, p.Y)
 	}
 }
 

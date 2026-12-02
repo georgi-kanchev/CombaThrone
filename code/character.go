@@ -92,7 +92,7 @@ func InitCharacters() {
 	Characters[char.Cook] = NewCharacter(geometry.NewRoundedRectangle(0, 0, 18, 35, 0, 1),
 		Values{Name: "Cook", Wage: 10, Role: role.Supplier, MoveSpeed: 15,
 			ActPoints: 10, ActTimer: 10.0, ActRange: 1, ReviveTimer: 10.0},
-		"🟧"+Tags[icon.Supplier]+"Heals⬜ a 🌗🟨"+Tags[icon.Speed]+"passing by 🟩"+Tags[icon.Unit]+"ally⬜.", nil,
+		"🟧"+Tags[icon.Supplier]+"Heals⬜ a 🌗🟧"+Tags[icon.Range]+"nearby 🟩"+Tags[icon.Unit]+"ally⬜ laner.", nil,
 		new(CharSounds{}))
 	Characters[char.Bowyer] = NewCharacter(geometry.NewRoundedRectangle(0, 7, 18, 35, 0, 1),
 		Values{Name: "Bowyer", Wage: 40, Role: role.Backliner, MaxHealth: 10, MoveSpeed: 15,

@@ -10,6 +10,7 @@ import (
 	"game/code/constants/popup"
 	"game/code/constants/role"
 	"game/code/constants/screen"
+	"game/code/constants/sound"
 	"game/code/constants/state"
 	"game/code/constants/team"
 	"game/code/constants/zone"
@@ -145,11 +146,13 @@ func (h *HUD) UpdateBack() {
 		p.Update()
 
 		if Popup == popup.NONE && p != nil && p.Kind != pickup.Coin && p.ContainsPoint(h.View.MousePosition()) {
-			mouse.SetCursor(cursor.Hand)
 			p.DrawTooltip(true)
 
-			if mouse.IsAnyButtonJustPressed() && p.Effect != nil {
-				p.Effect()
+			if Screen == screen.Scene {
+				mouse.SetCursor(cursor.Hand)
+				if mouse.IsAnyButtonJustPressed() && p.Effect != nil {
+					p.Effect()
+				}
 			}
 		}
 	})
@@ -576,6 +579,7 @@ func (h *HUD) trySummon(lastSummonIndex int) {
 				unit.Lane++
 			}
 			unit.PrepareSpawn()
+			PlaySound(sound.Whistle)
 		}
 	}
 

@@ -176,7 +176,14 @@ func ShowCurrentMusic() {
 
 	var curMusic = CurrentMusic()
 	if curMusic != nil {
-		gui.Text(musicNames[curMusic.CurrentAssetId()], gui.AreaHUD(1.0, 0.0, 400, 15), geometry.Area{}, ThemeGUI, false)
+		var area = gui.AreaHUD(1.0, 0.0, 400, 15)
+		area.X, area.Y = area.X-25, area.Y+3
+		gui.Text(musicNames[curMusic.CurrentAssetId()], area, geometry.Area{}, ThemeGUI, false)
+		area = gui.AreaHUD(1.0, 0.0, 25, 25)
+		gui.Button(Tags[icon.Skip], area, geometry.Area{}, ThemeGUI, true)
+		if gui.IsJustClicked() {
+			StopMusic()
+		}
 	}
 }
 

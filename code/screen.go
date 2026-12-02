@@ -86,6 +86,9 @@ func Update() {
 		UpdateScene()
 	}
 
+	ScreenFade.TimeScale = TimeScale
+	View.DrawColor(color.RGBA(0, 0, 0, uint8(ScreenFade.CurrentValues()[0])))
+
 	switch Popup {
 	case popup.MainMenu:
 		UpdateMainMenu()
@@ -98,9 +101,6 @@ func Update() {
 	handleEscape()
 	UpdateMusic()
 	UpdateDebug()
-
-	ScreenFade.TimeScale = TimeScale
-	View.DrawColor(color.RGBA(0, 0, 0, uint8(ScreenFade.CurrentValues()[0])))
 
 	if CallForActionAnim.IsPlaying() && TimeScale > 0 {
 		CallForAction.ImageId = CallForActionAnim.Frame()

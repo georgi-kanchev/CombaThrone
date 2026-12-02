@@ -80,7 +80,7 @@ const (
 	Time15
 	Time16
 	ArrowRight
-	_
+	Skip
 	Lightning
 	Zap
 	Splash2
