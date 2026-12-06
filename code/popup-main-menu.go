@@ -20,7 +20,7 @@ func InitMainMenu() {
 	menuSettings.Set(Tags[icon.Gear] + "Settings")
 	menuCredits.Set(Tags[icon.Glory] + "Credits")
 	menuExit.Set(Tags[icon.Door] + "Exit")
-	menuToTitle.Set(Tags[icon.Door] + "Give Up")
+	menuToTitle.Set(Tags[icon.Door] + "Flee")
 }
 
 func UpdateMainMenu() {

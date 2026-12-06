@@ -31,6 +31,12 @@ func UpdateDebug() {
 		DebugMode = number.Wrap(DebugMode+1, 0, 3)
 	}
 
+	if keyboard.IsKeyJustPressed(key.T) { // skip tutorial on map
+		ProgressOnMap()
+		storySetPanel("", 0, 0, 0, 0)
+		Story = 86
+	}
+
 	if keyboard.IsKeyJustPressed(key.RightArrow) && CurrentZone.Kind < zone.Hell {
 		CurrentZone = Zones[CurrentZone.Kind+1]
 		PlayAmbience(CurrentZone.Kind)

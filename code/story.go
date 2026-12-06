@@ -37,7 +37,7 @@ const STORY_HOVER, STORY_STATS, STORY_BENCH, STORY_SUMMON, STORY_BOWYER, STORY_S
 var Story int
 
 func UpdateStory() {
-	var panel = geometry.NewArea(-TileSize*5, -TileSize*3.5, TileSize*7.5, TileSize*2.5)
+	var panel = geometry.NewArea(-TileSize*5, -TileSize*3.5, TileSize*7.7, TileSize*2.7)
 	if Screen == screen.Scene {
 		panel.X, panel.Y = 0, -TileSize/2
 	}
@@ -337,6 +337,7 @@ func UpdateStory() {
 		storyAdventurer.Values.DisablesTimer, storyMiner.Values.DisablesTimer = 1, 1
 		if storyAdventurer.UnitBehind != nil {
 			storyAdventurer.AffectHealth(-(storyAdventurer.Health + storyAdventurer.Values.ActPoints), true, storyDummy)
+			PlaySound(sound.HitFlesh)
 			storyNext()
 		}
 	case 45:
@@ -635,6 +636,13 @@ func UpdateStory() {
 	case 82:
 		storyWaitFor(4.0)
 	case 83:
+		Units = collection.Clear(Units) // force clean state for all units
+		for i, u := range Player.Units {
+			if u != nil {
+				Player.Units[i] = NewUnit(u.Character, team.Ally, 0)
+			}
+		}
+
 		ScreenFade.GoTo(0, nil, 255).Wait(0.2).GoTo(2.5, nil, 0)
 		Screen = screen.StoryMap
 		storyNext()
@@ -654,11 +662,7 @@ func UpdateStory() {
 			CurrentZone = Zones[zone.Ruins]
 			Bases[team.Enemy] = NewBase(team.Enemy, base.NONE, garrison.NONE, entrance.NONE, entrance.NONE, entrance.NONE)
 			StopMusic()
-			for _, u := range Player.Units {
-				if u != nil {
-					u.HurtTimer = number.NaN()
-				}
-			}
+			PauseAmbience()
 			storyNext()
 		}
 	case 88:

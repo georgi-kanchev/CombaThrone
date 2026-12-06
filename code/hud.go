@@ -89,7 +89,9 @@ func (h *HUD) UnitIconPosition(index int) (x, y float32) {
 	var i, j = index / 4, index % 4
 
 	if Screen == screen.StoryMap {
-		offX, offY = offX-TileSize*3.6, offY-TileSize*3.7
+		width, height = width-3, height-3
+		offX, offY = offX-TileSize*3.5, offY-TileSize*3.45
+		return float32(j)*width + offX, float32(i)*height + offY
 	}
 	return h.UnitsPanel.X + float32(j)*width + offX, h.UnitsPanel.Y + float32(i)*height + offY
 }
@@ -106,15 +108,27 @@ func (h *HUD) FreePickupSlot() int {
 	return freeSlot
 }
 func (h *HUD) PickupSlotPosition(slot int) (x, y float32) {
+	if Screen == screen.Scene {
+		switch slot {
+		case 0:
+			return h.Coins.X - 45, h.Coins.Y + 5
+		case 1:
+			return h.Coins.X - 28, h.Coins.Y + 3
+		case 2:
+			return h.Coins.X + 28, h.Coins.Y + 3
+		case 3:
+			return h.Coins.X + 45, h.Coins.Y + 5
+		}
+	}
 	switch slot {
 	case 0:
-		return h.Coins.X - 45, h.Coins.Y + 5
+		return h.Coins.X - 30, h.Coins.Y + 25
 	case 1:
-		return h.Coins.X - 28, h.Coins.Y + 3
+		return h.Coins.X - 10, h.Coins.Y + 25
 	case 2:
-		return h.Coins.X + 28, h.Coins.Y + 3
+		return h.Coins.X + 10, h.Coins.Y + 25
 	case 3:
-		return h.Coins.X + 45, h.Coins.Y + 5
+		return h.Coins.X + 30, h.Coins.Y + 25
 	}
 	return number.NaN(), number.NaN()
 }
@@ -621,10 +635,7 @@ func (h *HUD) UpdateScore() {
 		h.Coins.X, h.Coins.Y = h.Top.X, h.Top.Y-9
 	} else if Screen == screen.StoryMap {
 		var area = gui.AreaHUD(0, 0, h.Coins.Width, h.Coins.Height)
-		h.Coins.X, h.Coins.Y = area.X+TileSize*0.9, area.Y+4
-
-		var demoText = geometry.NewArea(h.Coins.X, h.Coins.Y+TileSize*1.1, TileSize*2.5, TileSize)
-		gui.Text("Artifacts are\nnot available\nin the demo.", demoText, geometry.Area{}, ThemeGUI, false)
+		h.Coins.X, h.Coins.Y = area.X+TileSize*1.15, area.Y+TileSize*0.8
 	}
 
 	h.Coins.Text = CoinsText.Set(Tags[icon.Coins], Player.Coins)

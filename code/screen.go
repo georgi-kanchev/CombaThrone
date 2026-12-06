@@ -59,7 +59,7 @@ func Init() {
 }
 func InitGUI() {
 	GUI = assets.LoadAtlas(assets.LoadImage("data/gui.png"), "data/gui.xml")
-	CallForActionAnim = new(motion.NewAnimation(7.5, false, GUI.Crops("call-for-action")...))
+	CallForActionAnim = new(motion.NewAnimation(8, false, GUI.Crops("call-for-action")...))
 	CallForAction = new(graphics.NewSprite(0, 0, 0, 0))
 	CallForAction.Details.Tint = color.FadeOut(palette.White, 0.35)
 

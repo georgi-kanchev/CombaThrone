@@ -27,7 +27,7 @@ type SettingsData struct {
 }
 
 var Settings = SettingsData{
-	Window: mode.Maximized, Quality: 1, VolumeMaster: 1, VolumeSounds: 0.5, VolumeMusic: 0.3, VolumeAmbience: 0.3, Vsync: true,
+	Window: mode.Maximized, Quality: 1, VolumeMaster: 1, VolumeSounds: 0.5, VolumeMusic: 0.0, VolumeAmbience: 0.3, Vsync: true,
 }
 
 func InitSettings() {

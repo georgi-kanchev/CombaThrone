@@ -22,10 +22,10 @@
 				<focused color="#9c9c9c" />
 				<clicked color="#858585" />
 			</body>
-			<handle imageId="0" roundness="1.0" color="#b5b5b5" borderSize="-2" borderColor="#ffffff">
-				<disabled color="#b5b5b580" borderColor="#b5b5b5"/>
-				<focused color="#9c9c9c"/>
-				<clicked color="#858585"/>
+			<handle imageId="0" roundness="1.0" color="#25131a" borderSize="-2" borderColor="#9a8571">
+				<disabled />
+				<focused />
+				<clicked />
 			</handle>
 		</slider>
 	</variant0>

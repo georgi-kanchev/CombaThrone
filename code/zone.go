@@ -3,6 +3,7 @@ package game
 import (
 	"game/code/constants/base"
 	"game/code/constants/clouds"
+	"game/code/constants/music"
 	"game/code/constants/team"
 	"game/code/constants/zone"
 	"pure-game-kit/packages/assets"
@@ -11,6 +12,7 @@ import (
 	"pure-game-kit/packages/utility/collection"
 	"pure-game-kit/packages/utility/color"
 	"pure-game-kit/packages/utility/color/palette"
+	"pure-game-kit/packages/utility/number"
 	"pure-game-kit/packages/utility/random"
 	"pure-game-kit/packages/utility/text"
 )
@@ -18,6 +20,7 @@ import (
 type Zone struct {
 	Name, Info string
 	Kind       zone.Enum
+	Music      music.Enum
 
 	Ground, Clouds, Buildings *graphics.Object
 
@@ -32,8 +35,7 @@ var ZoneBackgrounds [zone.COUNT]assets.ImageId
 var Zones [zone.COUNT]*Zone
 
 func NewZone(kind zone.Enum) *Zone {
-	var names = [zone.COUNT]string{
-		"Field", "Ruins", "Forest", "Swamp", "Desert", "Docks", "Ocean", "Glacier", "Cave", "Mine", "Hell"}
+	var names = [zone.COUNT]string{"Field", "Ruins", "Forest", "Swamp", "Desert", "Docks", "Ocean", "Glacier", "Cave", "Mine", "Hell"}
 	var skyColors = [zone.COUNT]uint{
 		zone.Field: color.TagRGBA("rgb(98, 171, 212)"), zone.Ruins: color.TagRGBA("rgb(98, 171, 212)"),
 		zone.Forest: color.TagRGBA("rgb(31, 55, 54)"), zone.Swamp: color.TagRGBA("rgb(92, 107, 83)"),
@@ -58,6 +60,7 @@ func NewZone(kind zone.Enum) *Zone {
 	var cloudsSprite = graphics.NewSprite(0, 0, 1, cloud)
 	var windSpeed float32
 	var flagGroup = "flag-" + text.ToLowerCase(names[kind])
+	var battleMusic = music.StoryMap
 	switch cloudPerZone[kind] {
 	case clouds.NONE:
 		windSpeed = random.Range[float32](0.2, 0.7)
@@ -72,8 +75,14 @@ func NewZone(kind zone.Enum) *Zone {
 	}
 	cloudsSprite.ImageCrop = cloud.CropArea()
 
+	if number.IsBetween(kind, zone.Ruins, zone.Glacier, true, true) {
+		battleMusic = music.SceneBattle1
+	} else if number.IsBetween(kind, zone.Cave, zone.Hell, true, true) {
+		battleMusic = music.SceneBattle2
+	}
+
 	return &Zone{Ground: &ground, Buildings: &buildings, SkyColor: skyColors[kind], Kind: kind, Clouds: &cloudsSprite,
-		WindSpeed: windSpeed, FlagFrames: Decor.Crops(flagGroup), Name: names[kind], Info: infos[kind]}
+		WindSpeed: windSpeed, FlagFrames: Decor.Crops(flagGroup), Name: names[kind], Info: infos[kind], Music: battleMusic}
 }
 
 //=================================================================

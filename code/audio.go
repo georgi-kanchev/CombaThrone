@@ -33,15 +33,15 @@ func InitAudio() {
 
 	var tracksMenu = []string{"menu_Homeland_Return_JS", "menu_Little_Village_JS", "menu_Old_Palace_JS"}
 	var tracksMap = []string{"map_Childhood_Home_JS", "map_Pleasant_Peasants_JS"}
-	var tracksSceneEarly = []string{"battle1_Duel_For_Honor_JS", "battle1_Funeral_March_JS", "battle1_Greatest_Nation_JS",
+	var tracksBattle1 = []string{"battle1_Duel_For_Honor_JS", "battle1_Funeral_March_JS", "battle1_Greatest_Nation_JS",
 		"battle1_Nothing_Can_Stop_You_JS", "battle1_Overwhelming_Numbers_JS", "battle1_Protect_The_Realm_JS",
 		"battle1_Shattered_Lands_JS", "battle1_The_Mad_King_JS", "battle1_Tournament_Time_JS"}
-	var tracksSceneLate = []string{"battle2_Escape_Room_JS", "battle2_Hidden_Stairways_JS", "battle2_Maze_Trap_JS",
-		"battle2_Sacred_Catacombs_JS"}
+	var tracksBattle2 = []string{"battle2_Escape_Room_JS", "battle2_Hidden_Stairways_JS", "battle2_Maze_Trap_JS",
+		"battle2_Sacred_Catacombs_JS", "battle2_Shifting_Portal_Place_JS", "battle2_Spooky_Manor_JS"}
 	loadMusic(music.Menu, tracksMenu...)
 	loadMusic(music.StoryMap, tracksMap...)
-	loadMusic(music.SceneEarly, tracksSceneEarly...)
-	loadMusic(music.SceneLate, tracksSceneLate...)
+	loadMusic(music.SceneBattle1, tracksBattle1...)
+	loadMusic(music.SceneBattle2, tracksBattle2...)
 
 	for i := range tracksMenu {
 		allMusic[music.Menu].VariationIndexesOrder = append(allMusic[music.Menu].VariationIndexesOrder, i)
@@ -49,11 +49,11 @@ func InitAudio() {
 	for i := range tracksMap {
 		allMusic[music.StoryMap].VariationIndexesOrder = append(allMusic[music.StoryMap].VariationIndexesOrder, i)
 	}
-	for i := range tracksSceneEarly {
-		allMusic[music.SceneEarly].VariationIndexesOrder = append(allMusic[music.SceneEarly].VariationIndexesOrder, i)
+	for i := range tracksBattle1 {
+		allMusic[music.SceneBattle1].VariationIndexesOrder = append(allMusic[music.SceneBattle1].VariationIndexesOrder, i)
 	}
-	for i := range tracksSceneLate {
-		allMusic[music.SceneLate].VariationIndexesOrder = append(allMusic[music.SceneLate].VariationIndexesOrder, i)
+	for i := range tracksBattle2 {
+		allMusic[music.SceneBattle2].VariationIndexesOrder = append(allMusic[music.SceneBattle2].VariationIndexesOrder, i)
 	}
 	for _, a := range allMusic {
 		random.Shuffle(a.VariationIndexesOrder)
@@ -108,11 +108,7 @@ func UpdateMusic() {
 		} else if Screen == screen.StoryMap {
 			PlayMusic(music.StoryMap)
 		} else if Screen == screen.Scene {
-			if CurrentZone.Kind == zone.Field {
-				PlayMusic(music.StoryMap)
-			} else {
-				PlayMusic(music.SceneEarly)
-			}
+			PlayMusic(CurrentZone.Music)
 		}
 	}
 	if curAmbience == nil || curAmbience.IsJustFinished() {
@@ -195,6 +191,7 @@ func ShowCurrentMusic() {
 	var curMusic = CurrentMusic()
 	if curMusic != nil {
 		var area = gui.AreaHUD(1.0, 0.0, 150, 12)
+		area.Y += 2
 		gui.Text(musicNames[curMusic.CurrentAssetId()], area, geometry.Area{}, ThemeGUI, true)
 		if gui.IsHovered() {
 			mouse.SetCursor(cursor.Hand)

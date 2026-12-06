@@ -5,8 +5,8 @@ type Enum uint8
 const (
 	Menu Enum = iota
 	StoryMap
-	SceneEarly
-	SceneLate
+	SceneBattle1
+	SceneBattle2
 
 	COUNT
 )
