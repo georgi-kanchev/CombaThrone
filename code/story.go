@@ -81,7 +81,6 @@ func UpdateStory() {
 
 		storySetPanel("When indicated by "+Tags[icon.ArrowRight]+", click on this panel or press any key to continue. ", 0, 0, 0, 0)
 
-		PauseMusic()
 		PauseAmbience()
 		storyNext()
 	case 7:
@@ -656,7 +655,9 @@ func UpdateStory() {
 			Bases[team.Enemy] = NewBase(team.Enemy, base.NONE, garrison.NONE, entrance.NONE, entrance.NONE, entrance.NONE)
 			StopMusic()
 			for _, u := range Player.Units {
-				u.HurtTimer = number.NaN()
+				if u != nil {
+					u.HurtTimer = number.NaN()
+				}
 			}
 			storyNext()
 		}

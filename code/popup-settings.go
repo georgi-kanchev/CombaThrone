@@ -128,8 +128,8 @@ func UpdateSettings() {
 		applySettings()
 	}
 
-	var hint, _ = settingsLayout.Item(24, 0, 0, scale)
-	gui.Text("* requires restart", hint, zero, ThemeGUI, false, 0.8)
+	var hint1, _ = settingsLayout.Item(24, 0, 0, scale)
+	gui.Text("* requires restart", hint1, zero, ThemeGUI, false, 0.8)
 
 	//=================================================================
 
@@ -168,6 +168,9 @@ func UpdateSettings() {
 		applyAudioVolume()
 	}
 	gui.Text(settingsAmbience.Set(number.Round(Settings.VolumeAmbience*100, 1), "%"), amb, zero, ThemeGUI, false, 0.8)
+
+	var hint2, _ = settingsLayout.Item(39, 0, 0, scale)
+	gui.Text("(click on the music title to skip it)", hint2, zero, ThemeGUI, false, 0.6)
 
 	// menus =================================================================
 

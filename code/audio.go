@@ -11,15 +11,14 @@ import (
 	"pure-game-kit/packages/audio"
 	"pure-game-kit/packages/geometry"
 	"pure-game-kit/packages/gui"
+	"pure-game-kit/packages/input/mouse"
+	"pure-game-kit/packages/input/mouse/cursor"
 	"pure-game-kit/packages/utility/file"
+	"pure-game-kit/packages/utility/random"
 	"pure-game-kit/packages/utility/text"
 )
 
 func InitAudio() {
-	allSounds[0] = &audio.Audio{}
-	allMusic[0] = &audio.Audio{}
-	allAmbiences[0] = &audio.Audio{}
-
 	loadAmbience(zone.Field, "field_S")
 	loadAmbience(zone.Ruins, "ruins_S")
 	loadAmbience(zone.Forest, "forest_S")
@@ -32,14 +31,33 @@ func InitAudio() {
 	loadAmbience(zone.Mine, "mine_JFB")
 	loadAmbience(zone.Hell, "hell_PM")
 
-	loadMusic(music.StoryMap, "map_Childhood_Home_JS", "map_Pleasant_Peasants_JS")
-	loadMusic(music.SceneEarly, "battle1_Duel_For_Honor_JS", "battle1_Funeral_March_JS", "battle1_Greatest_Nation_JS",
+	var tracksMenu = []string{"menu_Homeland_Return_JS", "menu_Little_Village_JS", "menu_Old_Palace_JS"}
+	var tracksMap = []string{"map_Childhood_Home_JS", "map_Pleasant_Peasants_JS"}
+	var tracksSceneEarly = []string{"battle1_Duel_For_Honor_JS", "battle1_Funeral_March_JS", "battle1_Greatest_Nation_JS",
 		"battle1_Nothing_Can_Stop_You_JS", "battle1_Overwhelming_Numbers_JS", "battle1_Protect_The_Realm_JS",
-		"battle1_Shattered_Lands_JS", "battle1_The_Mad_King_JS", "battle1_Tournament_Time_JS")
-	loadMusic(music.SceneLate, "battle2_Escape_Room_JS", "battle2_Hidden_Stairways_JS", "battle2_Maze_Trap_JS",
-		"battle2_Sacred_Catacombs_JS")
+		"battle1_Shattered_Lands_JS", "battle1_The_Mad_King_JS", "battle1_Tournament_Time_JS"}
+	var tracksSceneLate = []string{"battle2_Escape_Room_JS", "battle2_Hidden_Stairways_JS", "battle2_Maze_Trap_JS",
+		"battle2_Sacred_Catacombs_JS"}
+	loadMusic(music.Menu, tracksMenu...)
+	loadMusic(music.StoryMap, tracksMap...)
+	loadMusic(music.SceneEarly, tracksSceneEarly...)
+	loadMusic(music.SceneLate, tracksSceneLate...)
 
-	loadMusic(music.Menu, "menu_Homeland_Return_JS", "menu_Little_Village_JS", "menu_Old_Palace_JS")
+	for i := range tracksMenu {
+		allMusic[music.Menu].VariationIndexesOrder = append(allMusic[music.Menu].VariationIndexesOrder, i)
+	}
+	for i := range tracksMap {
+		allMusic[music.StoryMap].VariationIndexesOrder = append(allMusic[music.StoryMap].VariationIndexesOrder, i)
+	}
+	for i := range tracksSceneEarly {
+		allMusic[music.SceneEarly].VariationIndexesOrder = append(allMusic[music.SceneEarly].VariationIndexesOrder, i)
+	}
+	for i := range tracksSceneLate {
+		allMusic[music.SceneLate].VariationIndexesOrder = append(allMusic[music.SceneLate].VariationIndexesOrder, i)
+	}
+	for _, a := range allMusic {
+		random.Shuffle(a.VariationIndexesOrder)
+	}
 
 	loadSound(sound.Button, 1, "ui_button")
 
@@ -147,7 +165,7 @@ func StopMusic() {
 func ResumeSounds() {
 	for _, a := range allSounds {
 		if a.IsPaused() {
-			a.Play()
+			a.Resume()
 		}
 	}
 }
@@ -176,11 +194,11 @@ func ShowCurrentMusic() {
 
 	var curMusic = CurrentMusic()
 	if curMusic != nil {
-		var area = gui.AreaHUD(1.0, 0.0, 400, 15)
-		area.X, area.Y = area.X-25, area.Y+3
-		gui.Text(musicNames[curMusic.CurrentAssetId()], area, geometry.Area{}, ThemeGUI, false)
-		area = gui.AreaHUD(1.0, 0.0, 25, 25)
-		gui.Button(Tags[icon.Skip], area, geometry.Area{}, ThemeGUI, true)
+		var area = gui.AreaHUD(1.0, 0.0, 150, 12)
+		gui.Text(musicNames[curMusic.CurrentAssetId()], area, geometry.Area{}, ThemeGUI, true)
+		if gui.IsHovered() {
+			mouse.SetCursor(cursor.Hand)
+		}
 		if gui.IsJustClicked() {
 			StopMusic()
 		}

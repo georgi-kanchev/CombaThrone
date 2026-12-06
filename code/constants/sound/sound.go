@@ -3,9 +3,7 @@ package sound
 type Enum uint16
 
 const (
-	Ambience Enum = iota
-
-	Button
+	Button Enum = iota
 	Play
 
 	DoorOpen
