@@ -1,7 +1,10 @@
 package game
 
 import (
+	char "game/code/constants/character"
+	"game/code/constants/pickup"
 	"game/code/constants/state"
+	"game/code/constants/team"
 	"game/code/constants/zone"
 	"pure-game-kit/packages/execution/condition"
 	"pure-game-kit/packages/geometry"
@@ -35,6 +38,16 @@ func UpdateDebug() {
 		ProgressOnMap()
 		storySetPanel("", 0, 0, 0, 0)
 		Story = 86
+		Player.Units[0] = NewUnit(char.Adventurer, team.Ally, 0)
+		Player.Units[1] = NewUnit(char.Miner, team.Ally, 0)
+		Player.Units[2] = NewUnit(char.Fisherman, team.Ally, 0)
+		Player.Units[3] = NewUnit(char.Bowyer, team.Ally, 0)
+		Player.Units[4] = NewUnit(char.Smith, team.Ally, 0)
+		Player.Units[5] = NewUnit(char.Cook, team.Ally, 0)
+		Player.Units[6] = NewUnit(char.Kid, team.Ally, 0)
+		var pickup = NewPickup(0, pickup.Crystal, 0)
+		pickup.Mask, pickup.SlotUI = geometry.Area{}, 0
+		SceneHUD.Pickups = append(Player.Pickups, pickup)
 	}
 
 	if keyboard.IsKeyJustPressed(key.RightArrow) && CurrentZone.Kind < zone.Hell {

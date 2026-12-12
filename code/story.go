@@ -32,7 +32,7 @@ import (
 )
 
 const STORY_HOVER, STORY_STATS, STORY_BENCH, STORY_SUMMON, STORY_BOWYER, STORY_SMITH, STORY_COOK,
-	STORY_KID = 40, 43, 47, 49, 65, 68, 73, 76
+	STORY_KID, STORY_TUTORIAL_END = 40, 43, 47, 49, 65, 68, 73, 76, 83
 
 var Story int
 
@@ -635,7 +635,7 @@ func UpdateStory() {
 		}
 	case 82:
 		storyWaitFor(4.0)
-	case 83:
+	case STORY_TUTORIAL_END:
 		Units = collection.Clear(Units) // force clean state for all units
 		for i, u := range Player.Units {
 			if u != nil {

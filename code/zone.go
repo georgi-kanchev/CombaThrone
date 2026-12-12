@@ -2,6 +2,7 @@ package game
 
 import (
 	"game/code/constants/base"
+	char "game/code/constants/character"
 	"game/code/constants/clouds"
 	"game/code/constants/music"
 	"game/code/constants/team"
@@ -28,6 +29,9 @@ type Zone struct {
 	SkyColor  uint
 
 	FlagFrames []assets.ImageId
+
+	CharsInBattle    [6]char.Enum
+	CharsAfterBattle [3]char.Enum
 }
 
 var Clouds [clouds.COUNT][]assets.ImageId
@@ -42,14 +46,13 @@ func NewZone(kind zone.Enum) *Zone {
 		zone.Desert: color.TagRGBA("rgb(155, 240, 253)"), zone.Docks: color.TagRGBA("rgb(98, 171, 212)"),
 		zone.Ocean: color.TagRGBA("rgb(98, 171, 212)"), zone.Glacier: color.TagRGBA("rgb(155, 240, 253)"),
 		zone.Cave: color.TagRGBA("rgb(72, 54, 59)"), zone.Mine: color.TagRGBA("rgb(61, 36, 59)"),
-		zone.Hell: color.TagRGBA("rgb(227, 177, 109)"),
-	}
-	var infos = [zone.COUNT]string{"1. The Field of the Vanilla-gers", "2. The Ruins of the Robbing Hoods",
-		"3. The Forest of the Cast-aways & Potion-eers", "4. The Swamp of the Abomi Nation",
-		"5. The Desert of the Sarcopha-guys", "6. The Docks of the Plank-ton Squid-iots",
-		"7. The Cliff of the Balloon-a-ticks", "8. The Glacier of the Satan Claws & Co.",
-		"9. The Cave of the Troglo-bites", "10. The Mine of the ???????-????", /*Masquer-oids*/
-		"11. The Hell of the Demons-trosities"}
+		zone.Hell: color.TagRGBA("rgb(227, 177, 109)")}
+	var infos = [zone.COUNT]string{"The Field of the Vanilla-gers", "The Ruins of the Robbing Hoods",
+		"The Forest of the Cast-aways & Potion-eers", "The Swamp of the Abomi Nation",
+		"The Desert of the Sarcopha-guys", "The Docks of the Plank-ton Squid-iots",
+		"The Cliff of the Balloon-a-ticks", "The Glacier of the Satan Claws & Co.",
+		"The Cave of the Troglo-bites", "The Mine of the ???????-????", /*Masquer-oids*/
+		"The Hell of the Demons-trosities"}
 	var cloudPerZone = [zone.COUNT]clouds.Enum{zone.Field: clouds.Normal, zone.Ruins: clouds.Normal, zone.Forest: clouds.NONE,
 		zone.Swamp: clouds.NONE, zone.Desert: clouds.NONE, zone.Docks: clouds.Windy, zone.Ocean: clouds.Windy,
 		zone.Glacier: clouds.Windy, zone.Cave: clouds.NONE, zone.Mine: clouds.NONE, zone.Hell: clouds.NONE}
@@ -57,10 +60,15 @@ func NewZone(kind zone.Enum) *Zone {
 	var buildings = graphics.NewTilemap(Layers[zone.LayerOffset+int(kind)*2+1])
 	var randomClouds = Clouds[cloudPerZone[kind]]
 	var cloud = random.Pick(randomClouds...)
-	var cloudsSprite = graphics.NewSprite(0, 0, 1, cloud)
-	var windSpeed float32
-	var flagGroup = "flag-" + text.ToLowerCase(names[kind])
-	var battleMusic = music.StoryMap
+	var windSpeed, cloudsSprite = float32(0), graphics.NewSprite(0, 0, 1, cloud)
+	var battleMusic, flagGroup = music.StoryMap, "flag-" + text.ToLowerCase(names[kind])
+	var charsAfterBattle = [zone.COUNT][3]char.Enum{
+		zone.Field: [3]char.Enum{char.Horse, char.Hare, char.Bunny},
+		zone.Ruins: [3]char.Enum{char.Vulture, char.Raven, char.Snake}}
+	var charsInBattle = [zone.COUNT][6]char.Enum{
+		zone.Field: [6]char.Enum{char.Miner, char.Cook, char.Bowyer, char.Smith, char.Kid, char.Fisherman},
+		zone.Ruins: [6]char.Enum{char.Troll, char.Spearlin, char.Stabber, char.Arbalestier, char.Gunner}}
+
 	switch cloudPerZone[kind] {
 	case clouds.NONE:
 		windSpeed = random.Range[float32](0.2, 0.7)
@@ -82,7 +90,8 @@ func NewZone(kind zone.Enum) *Zone {
 	}
 
 	return &Zone{Ground: &ground, Buildings: &buildings, SkyColor: skyColors[kind], Kind: kind, Clouds: &cloudsSprite,
-		WindSpeed: windSpeed, FlagFrames: Decor.Crops(flagGroup), Name: names[kind], Info: infos[kind], Music: battleMusic}
+		WindSpeed: windSpeed, FlagFrames: Decor.Crops(flagGroup), Name: names[kind], Info: infos[kind], Music: battleMusic,
+		CharsInBattle: charsInBattle[kind], CharsAfterBattle: charsAfterBattle[kind]}
 }
 
 //=================================================================
