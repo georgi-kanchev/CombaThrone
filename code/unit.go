@@ -211,9 +211,9 @@ func (u *Unit) PrepareSpawn() {
 		if Bases[u.Team].Kind < base.Barrack {
 			u.X = CurrentZone.Ground.Width/2 + u.Width/2
 		}
-		u.X = -u.X
+		u.X = -u.X - hb.Width/2
 	} else if Bases[u.Team].Kind < base.Barrack {
-		u.X = CurrentZone.Ground.Width / 2
+		u.X = CurrentZone.Ground.Width/2 + hb.Width/2
 	}
 
 	u.HealthBar = NewHealthBar(hb.Width-1, u.Team, u.IsOffLaner())

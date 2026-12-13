@@ -37,7 +37,7 @@ func UpdateDebug() {
 	if keyboard.IsKeyJustPressed(key.T) { // skip tutorial on map
 		ProgressOnMap()
 		storySetPanel("", 0, 0, 0, 0)
-		Story = 86
+		Story = 87
 		Player.Units[0] = NewUnit(char.Adventurer, team.Ally, 0)
 		Player.Units[1] = NewUnit(char.Miner, team.Ally, 0)
 		Player.Units[2] = NewUnit(char.Fisherman, team.Ally, 0)
