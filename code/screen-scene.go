@@ -12,6 +12,8 @@ import (
 	"pure-game-kit/packages/assets"
 	"pure-game-kit/packages/geometry"
 	"pure-game-kit/packages/graphics"
+	"pure-game-kit/packages/input/keyboard"
+	"pure-game-kit/packages/input/keyboard/key"
 	"pure-game-kit/packages/input/mouse"
 	"pure-game-kit/packages/input/mouse/cursor"
 	"pure-game-kit/packages/utility/collection"
@@ -90,6 +92,14 @@ func InitScene() {
 //=================================================================
 
 func UpdateScene() {
+	if keyboard.IsKeyJustPressed(key.Space) {
+		if TimeScale != 0 {
+			TimeScale = 0
+		} else {
+			TimeScale = 1
+		}
+	}
+
 	InGameTimer += DeltaTimeScaled()
 	AlignView()
 
@@ -142,13 +152,15 @@ func UpdateScene() {
 	iterateRemovable(&Splashes, func(s *Splash) { s.Update() })
 	iterateRemovable(&Shots, func(p *Shot) { p.Update() })
 
-	if Story > STORY_STATS {
+	if Story > STORY_ENTRANCES {
 		for _, g := range Bases[team.Ally].Entrances {
 			g.HealthBar.Update(g.Tiles[0].Shape, g.Health, g.MaxHealth, geometry.Area{})
 		}
 		for _, g := range Bases[team.Enemy].Entrances {
 			g.HealthBar.Update(g.Tiles[0].Shape, g.Health, g.MaxHealth, geometry.Area{})
 		}
+	}
+	if Story > STORY_STATS {
 
 		for _, u := range Units { // health bars take the Z order of the units
 			if u.IsSummoned() { // this check prevents healthbar flash the very first summon frame

@@ -240,16 +240,18 @@ func (u *Unit) Update() {
 		u.Mask = geometry.Area{}
 	}
 
+	var behavior = Behaviors[u.Character]
 	if TimeScale > 0 {
 		u.updateEffects()
 		u.applyState()
-		var behavior = Behaviors[u.Character]
 		if behavior != nil && u.State != state.Decaying {
 			behavior(u)
 		}
 		u.actUponState()
 		u.applyPhysics()
 		u.applyCollisions()
+	} else if TimeScale == 0 && u.Character == char.Fisherman && behavior != nil && u.State != state.Decaying {
+		behavior(u) // edge case - render fisherman cord and hook during pause
 	}
 	u.draw()
 	for i, p := range u.Carrying {
@@ -290,7 +292,7 @@ func (u *Unit) ProjectHealth(value int) (remainingHealth int) {
 	return u.Health + value
 }
 func (u *Unit) AffectHealth(value int, particles bool, hurtBy *Unit) {
-	if u.IsOffLaner() {
+	if u.IsOffLaner() || (hurtBy != nil && hurtBy.Team == u.Team) {
 		return
 	}
 

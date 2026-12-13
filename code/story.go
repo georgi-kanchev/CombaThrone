@@ -32,7 +32,7 @@ import (
 )
 
 const STORY_HOVER, STORY_STATS, STORY_BENCH, STORY_SUMMON, STORY_BOWYER, STORY_SMITH, STORY_COOK,
-	STORY_KID, STORY_TUTORIAL_END = 40, 43, 47, 49, 65, 68, 73, 76, 83
+	STORY_KID, STORY_ENTRANCES, STORY_TUTORIAL_END = 40, 43, 47, 49, 65, 68, 73, 76, 80, 84
 
 var Story int
 
@@ -79,7 +79,8 @@ func UpdateStory() {
 		storyFisherman.X = 0
 		Units = append(Units, storyFisherman)
 
-		storySetPanel("When indicated by "+Tags[icon.ArrowRight]+", click on this panel or press any key to continue. ", 0, 0, 0, 0)
+		storySetPanel("When indicated by "+Tags[icon.ArrowRight]+", click on this panel or press any key to continue.\n\n"+
+			"Press <Space> to pause or unpause.", 0, 0, 0, 0)
 
 		PauseAmbience()
 		storyNext()
@@ -616,24 +617,36 @@ func UpdateStory() {
 	case 79:
 		storyMiner.Values.DisablesTimer, storyAdventurer.Values.DisablesTimer = 1, 1
 		if storyJustContinued(panel) {
-			storySetPanel("➡🟨That will do it for now! Follow me, we need to prepare for our first battle not too far away from here. "+
-				"A big expedition awaits us!", char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
+			storySetPanel("➡🟨There is one more thing: each side can have a base, granting some ⬜"+Tags[icon.Glory]+"Glory🟨. "+
+				"Higher base upgrades unlock garrison lanes. Follow me, let me show you how to deal with base ⬜"+
+				Tags[icon.Door]+"entrances🟨.",
+				char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
 			storyNext()
 		}
-	case 80:
+	case STORY_ENTRANCES:
 		storyMiner.Values.DisablesTimer, storyAdventurer.Values.DisablesTimer = 1, 1
 		if storyJustContinued(panel) {
 			Units = collection.Remove(Units, storyDummy)
 			storyMiner.Values.DisablesTimer, storyAdventurer.Values.DisablesTimer = 0, 0
+			storyMiner.Lane, storyAdventurer.Lane, storyBowyer.Lane = lane.Lower, lane.Lower, lane.Lower
 			storySetPanel("", 0, 0, 0, 0)
 			storyNext()
 		}
 	case 81:
 		storyMiner.IsReturning = false
-		if storyBowyer.IsInsideEnemyBase(0) {
+		if storyMiner.State == state.ActStart {
+			storySetPanel("➡🟨We need to prepare for our first battle not too far away from here. A big expedition awaits us!.",
+				char.Adventurer, char.Miner, emotion.Calm, emotion.Talk)
 			storyNext()
 		}
 	case 82:
+		if storyMiner.IsInsideEnemyBase(0) {
+			storySetPanel("", 0, 0, 0, 0)
+		}
+		if storyBowyer.IsInsideEnemyBase(0) {
+			storyNext()
+		}
+	case 83:
 		storyWaitFor(4.0)
 	case STORY_TUTORIAL_END:
 		Units = collection.Clear(Units) // force clean state for all units
@@ -646,14 +659,14 @@ func UpdateStory() {
 		ScreenFade.GoTo(0, nil, 255).Wait(0.2).GoTo(2.5, nil, 0)
 		Screen = screen.StoryMap
 		storyNext()
-	case 84:
-		storyWaitFor(3.5)
 	case 85:
+		storyWaitFor(3.5)
+	case 86:
 		ProgressOnMap()
 		storyNext()
-	case 86:
-		WaitForInputOnMap()
 	case 87:
+		WaitForInputOnMap()
+	case 88:
 		var pos = storyMapMoveTween.CurrentValues()
 		if number.IsWithin(pos[0], storyMapProgressPoints[Player.Progress].X, 5) {
 			Screen = screen.Scene
@@ -665,7 +678,7 @@ func UpdateStory() {
 			PauseAmbience()
 			storyNext()
 		}
-	case 88:
+	case 89:
 	}
 
 	if storyPortraitLeft != 0 {
@@ -719,7 +732,7 @@ func storyJustContinued(panel geometry.Area) bool {
 		return false
 	}
 
-	var result = keyboard.IsAnyKeyJustPressed() && !keyboard.IsKeyJustPressed(key.Escape)
+	var result = keyboard.IsAnyKeyJustPressed() && !keyboard.IsKeyJustPressed(key.Escape) && !keyboard.IsKeyJustPressed(key.Space)
 	if panel.ContainsPoint(View.MousePosition()) {
 		mouse.SetCursor(cursor.Hand)
 		if mouse.IsAnyButtonJustPressed() {

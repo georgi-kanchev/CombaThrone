@@ -106,6 +106,12 @@ func Update() {
 		CallForAction.ImageId = CallForActionAnim.Frame()
 		View.DrawObject(CallForAction)
 	}
+
+	if TimeScale == 0 {
+		var paused = gui.AreaHUD(0.5, 0.5, 100, TileSize)
+		paused.Y -= TileSize * 1.8
+		gui.Text("PAUSED", paused, geometry.Area{}, ThemeGUI, false, 0.5)
+	}
 }
 
 func AlignView() {

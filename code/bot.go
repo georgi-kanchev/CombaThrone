@@ -7,23 +7,22 @@ import (
 )
 
 func UpdateBots() {
-	var summon = EvaluateBotSummon()
-	fmt.Printf("summon: %v\n", summon)
+	var lanesEval = EvaluateBotSummon()
+	fmt.Printf("lanesEval: %v\n", lanesEval)
 }
 
 // private ========================================================
 
-func EvaluateBotSummon() float32 { // whether a new summon is needed (vulnerable ally/enemy lane)
+func EvaluateBotSummon() [3]float32 { // whether a new summon is needed per lane (vulnerable ally/enemy lane)
 	var w, _ = View.Size()
+	var eval = [3]float32{}
 
-	var totalX, totalAllies float32 = 0, 0
 	for _, u := range Units {
 		if u.Team == team.Ally && u.IsAlive() && u.IsLaner() && u.State != state.Decaying {
-			totalX += u.X + w/2
-			totalAllies++
+			eval[u.Lane/2] += max(u.X+w/2, 0) / w
 		}
 	}
-	return max(totalX, 0) / w
+	return eval
 }
 func EvaluateBotDefender() float32 {
 	return 0
