@@ -621,7 +621,8 @@ func (h *HUD) UpdateScore() {
 		}
 	}
 
-	if Screen == screen.Scene {
+	switch Screen {
+	case screen.Scene:
 		h.View.DrawObject(ally)
 		if ally.ContainsPoint(h.View.MousePosition()) {
 			h.DrawTooltip(ally.Shape, TooltipTexts[0].Set("🟩Your\n⬜", Tags[icon.Glory], "Glory"), icons[1])
@@ -633,7 +634,7 @@ func (h *HUD) UpdateScore() {
 		}
 
 		h.Coins.X, h.Coins.Y = h.Top.X, h.Top.Y-9
-	} else if Screen == screen.StoryMap {
+	case screen.StoryMap:
 		var area = gui.AreaHUD(0, 0, h.Coins.Width, h.Coins.Height)
 		h.Coins.X, h.Coins.Y = area.X+TileSize*1.15, area.Y+TileSize*0.8
 	}

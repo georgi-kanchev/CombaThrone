@@ -103,20 +103,22 @@ func UpdateMusic() {
 		ShowCurrentMusic()
 	}
 	if curMusic == nil || curMusic.IsJustFinished() {
-		if Screen == screen.Title {
+		switch Screen {
+		case screen.Title:
 			PlayMusic(music.Menu)
-		} else if Screen == screen.StoryMap {
+		case screen.StoryMap:
 			PlayMusic(music.StoryMap)
-		} else if Screen == screen.Scene {
+		case screen.Scene:
 			PlayMusic(CurrentZone.Music)
 		}
 	}
 	if curAmbience == nil || curAmbience.IsJustFinished() {
-		if Screen == screen.Title {
+		switch Screen {
+		case screen.Title:
 			PlayAmbience(zone.Ruins)
-		} else if Screen == screen.StoryMap {
+		case screen.StoryMap:
 			PlayAmbience(zone.Ruins)
-		} else if Screen == screen.Scene {
+		case screen.Scene:
 			PlayAmbience(CurrentZone.Kind)
 		}
 	}

@@ -47,12 +47,11 @@ func NewZone(kind zone.Enum) *Zone {
 		zone.Ocean: color.TagRGBA("rgb(98, 171, 212)"), zone.Glacier: color.TagRGBA("rgb(155, 240, 253)"),
 		zone.Cave: color.TagRGBA("rgb(72, 54, 59)"), zone.Mine: color.TagRGBA("rgb(61, 36, 59)"),
 		zone.Hell: color.TagRGBA("rgb(227, 177, 109)")}
-	var infos = [zone.COUNT]string{"The Field of the Vanilla-gers", "The Ruins of the Robbing Hoods",
+	var infos = [zone.COUNT]string{"The Field of the Vanilla-gers", "The Ruins of the Scaven-jerks",
 		"The Forest of the Cast-aways & Potion-eers", "The Swamp of the Abomi Nation",
 		"The Desert of the Sarcopha-guys", "The Docks of the Plank-ton Squid-iots",
 		"The Cliff of the Balloon-a-ticks", "The Glacier of the Satan Claws & Co.",
-		"The Cave of the Troglo-bites", "The Mine of the ???????-????", /*Masquer-oids*/
-		"The Hell of the Demons-trosities"}
+		"The Cave of the Troglo-bites", "The Mine of the Dig-enerates", "The Hell of the Demons-trosities"}
 	var cloudPerZone = [zone.COUNT]clouds.Enum{zone.Field: clouds.Normal, zone.Ruins: clouds.Normal, zone.Forest: clouds.NONE,
 		zone.Swamp: clouds.NONE, zone.Desert: clouds.NONE, zone.Docks: clouds.Windy, zone.Ocean: clouds.Windy,
 		zone.Glacier: clouds.Windy, zone.Cave: clouds.NONE, zone.Mine: clouds.NONE, zone.Hell: clouds.NONE}
@@ -63,11 +62,11 @@ func NewZone(kind zone.Enum) *Zone {
 	var windSpeed, cloudsSprite = float32(0), graphics.NewSprite(0, 0, 1, cloud)
 	var battleMusic, flagGroup = music.StoryMap, "flag-" + text.ToLowerCase(names[kind])
 	var charsAfterBattle = [zone.COUNT][3]char.Enum{
-		zone.Field: [3]char.Enum{char.Horse, char.Hare, char.Bunny},
-		zone.Ruins: [3]char.Enum{char.Vulture, char.Raven, char.Snake}}
+		zone.Field: {char.Horse, char.Hare, char.Bunny},
+		zone.Ruins: {char.Vulture, char.Raven, char.Snake}}
 	var charsInBattle = [zone.COUNT][6]char.Enum{
-		zone.Field: [6]char.Enum{char.Miner, char.Cook, char.Bowyer, char.Smith, char.Kid, char.Fisherman},
-		zone.Ruins: [6]char.Enum{char.Troll, char.Spearlin, char.Stabber, char.Arbalestier, char.Gunner}}
+		zone.Field: {char.Miner, char.Cook, char.Bowyer, char.Smith, char.Kid, char.Fisherman},
+		zone.Ruins: {char.Troll, char.Spearlin, char.Stabber, char.Arbalestier, char.Gunner}}
 
 	switch cloudPerZone[kind] {
 	case clouds.NONE:

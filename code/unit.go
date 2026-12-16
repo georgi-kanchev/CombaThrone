@@ -461,7 +461,7 @@ func (u *Unit) particlesHeal(p *particles.Particle) (alive bool) {
 	if p.Age == 0 {
 		p.CustomData["offset"] = random.Range[float32](0, 1)
 		p.Scale = random.Range[float32](0.2, 3)
-		p.X, p.Y = random.Range[float32](p.X-16, p.X+16), random.Range[float32](p.Y-16, p.Y+16)
+		p.X, p.Y = random.Range(p.X-16, p.X+16), random.Range(p.Y-16, p.Y+16)
 		p.VelocityY = random.Range[float32](-30, -10)
 		p.Color = color.Brighten(palette.Green, random.Range[float32](-0.2, 0.2))
 	}
