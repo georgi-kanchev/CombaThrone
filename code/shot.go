@@ -163,7 +163,7 @@ func (p *Shot) Update() {
 	}
 
 	for _, u := range Units {
-		if u.Health <= 0 || enemyTeam != u.Team {
+		if !u.IsAlive() || enemyTeam != u.Team {
 			continue
 		}
 

@@ -6,7 +6,8 @@ const (
 	NONE Enum = iota
 	Dead
 	MoreRangeOnGarrison
-	Tutorial
+	Tutorial1
+	Tutorial2
 	Bowyer
 	Miner
 	Kid

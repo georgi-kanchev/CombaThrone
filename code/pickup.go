@@ -95,8 +95,11 @@ func (p *Pickup) Update() {
 		}
 
 		p.X, p.Y = point.MoveToPointSmooth(p.X, p.Y, x, y, 3*DeltaTimeScaled())
+		if ScreenFade.IsPlaying() {
+			p.X, p.Y = x, y
+		}
 	}
-	if p.HasShadow {
+	if p.SlotUI == -1 && p.HasShadow {
 		DrawShadow(p.X, p.Z-0.1, p.Width*0.6, p.Height*0.15, 0, p.Mask)
 	}
 

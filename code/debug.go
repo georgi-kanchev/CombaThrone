@@ -45,9 +45,12 @@ func UpdateDebug() {
 		Player.Units[4] = NewUnit(char.Smith, team.Ally, 0)
 		Player.Units[5] = NewUnit(char.Cook, team.Ally, 0)
 		Player.Units[6] = NewUnit(char.Kid, team.Ally, 0)
-		var pickup = NewPickup(0, pickup.Crystal, 0)
-		pickup.Mask, pickup.SlotUI = geometry.Area{}, 0
-		SceneHUD.Pickups = append(Player.Pickups, pickup)
+
+		for i := range 1 {
+			var pickup = NewPickup(0, pickup.Crystal, 0)
+			pickup.Mask, pickup.SlotUI = geometry.Area{}, i
+			SceneHUD.Pickups = append(SceneHUD.Pickups, pickup)
+		}
 	}
 
 	if keyboard.IsKeyJustPressed(key.RightArrow) && CurrentZone.Kind < zone.Hell {

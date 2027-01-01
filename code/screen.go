@@ -107,9 +107,9 @@ func Update() {
 		View.DrawObject(CallForAction)
 	}
 
-	if TimeScale == 0 {
-		var paused = gui.AreaHUD(0.5, 0.5, 100, TileSize)
-		paused.Y -= TileSize * 1.8
+	if TimeScale == 0 && Screen != screen.Title && (Popup == popup.MainMenu || Popup == popup.NONE) {
+		var paused = gui.AreaHUD(0.5, 1, 400, TileSize)
+		paused.Y += 8
 		gui.Text("PAUSED", paused, geometry.Area{}, ThemeGUI, false, 0.5)
 	}
 }

@@ -7,5 +7,4 @@ const (
 	MainMenu
 	Settings
 	Credits
-	PauseMenu
 )

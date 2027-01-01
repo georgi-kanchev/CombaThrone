@@ -90,22 +90,10 @@ func (h *HUD) UnitIconPosition(index int) (x, y float32) {
 
 	if Screen == screen.StoryMap {
 		width, height = width-3, height-3
-		offX, offY = offX-TileSize*3.5, offY-TileSize*3.45
+		offX, offY = offX-TileSize*6.25, offY-TileSize*3.45
 		return float32(j)*width + offX, float32(i)*height + offY
 	}
 	return h.UnitsPanel.X + float32(j)*width + offX, h.UnitsPanel.Y + float32(i)*height + offY
-}
-func (h *HUD) FreePickupSlot() int {
-	var freeSlot = 0
-	for _, p := range h.Pickups {
-		if p.Kind != pickup.Coin && p.SlotUI == freeSlot {
-			freeSlot = p.SlotUI + 1
-		}
-	}
-	if freeSlot >= 4 {
-		return -1
-	}
-	return freeSlot
 }
 func (h *HUD) PickupSlotPosition(slot int) (x, y float32) {
 	if Screen == screen.Scene {
@@ -131,6 +119,18 @@ func (h *HUD) PickupSlotPosition(slot int) (x, y float32) {
 		return h.Coins.X + 30, h.Coins.Y + 25
 	}
 	return number.NaN(), number.NaN()
+}
+func (h *HUD) FreePickupSlot() int {
+	var freeSlot = 0
+	for _, p := range h.Pickups {
+		if p.Kind != pickup.Coin && p.SlotUI == freeSlot {
+			freeSlot = p.SlotUI + 1
+		}
+	}
+	if freeSlot >= 4 {
+		return -1
+	}
+	return freeSlot
 }
 
 func (h *HUD) UpdateBack() {
@@ -524,76 +524,79 @@ func (h *HUD) trySummon(lastSummonIndex int) {
 	var drop, click = mouse.IsButtonJustReleased(button.Left), mouse.IsButtonJustPressed(button.Left)
 	var smallestDist = number.Infinity()
 	var atLane lane.Enum
+	var allowedSummon = Story >= STORY_TUTORIAL_END || !unit.TutorialForbidSummon
 
-	for i, e := range Bases[team.Ally].Entrances {
-		var story1 = (i == 0 || i == 2) && (Story == STORY_BOWYER || Story == STORY_SUMMON || Story == STORY_COOK || Story == STORY_KID)
-		var story2 = (i == 1 || i == 2) && Story == STORY_SMITH
-		if story1 || story2 {
-			continue
+	if allowedSummon {
+		for i, e := range Bases[team.Ally].Entrances {
+			var story1 = (i == 0 || i == 2) && (Story == STORY_BOWYER || Story == STORY_SUMMON || Story == STORY_COOK || Story == STORY_KID)
+			var story2 = (i == 1 || i == 2) && Story == STORY_SMITH
+			if story1 || story2 {
+				continue
+			}
+
+			summon = e.SummonIndicator()
+			var dist = point.DistanceToPoint(summon.X, summon.Y, mx, my)
+			if dist < smallestDist && dist < TileSize*1.5 {
+				smallestDist = dist
+				hoverShape = summon
+				atLane = e.Lane
+			}
+			View.DrawShape(summon.X, summon.Y, summon.Width, summon.Height, 0, 0, color.RGBA(0, 255, 0, 80), geometry.Area{})
+			h.Highlight(View, summon, palette.Green)
 		}
 
-		summon = e.SummonIndicator()
-		var dist = point.DistanceToPoint(summon.X, summon.Y, mx, my)
-		if dist < smallestDist && dist < TileSize*1.5 {
-			smallestDist = dist
-			hoverShape = summon
-			atLane = e.Lane
+		var from, to = int(lane.Garrison3 + lane.Enum(Bases[team.Ally].Garrison)), int(lane.Garrison1)
+		var takenGarrisons = make([]lane.Enum, 0, 8)
+		for _, pu := range Player.Units {
+			if pu != nil && pu.IsSummoned() && pu.IsGarrisoner() && pu.IsAlive() {
+				takenGarrisons = append(takenGarrisons, pu.Lane)
+			}
 		}
-		View.DrawShape(summon.X, summon.Y, summon.Width, summon.Height, 0, 0, color.RGBA(0, 255, 0, 80), geometry.Area{})
-		h.Highlight(View, summon, palette.Green)
-	}
+		if unit.Values.ActRange > 2 && Bases[team.Ally].Kind >= base.Fort && unit.Values.Role == role.Backliner {
+			var garrisonsFull = len(takenGarrisons) == 6
+			var garrisonX, garrisonY = PointAtCell(0.5, 4)
+			var shape = geometry.NewRectangle(garrisonX, garrisonY, summon.Width, summon.Height, 0)
 
-	var from, to = int(lane.Garrison3 + lane.Enum(Bases[team.Ally].Garrison)), int(lane.Garrison1)
-	var takenGarrisons = make([]lane.Enum, 0, 8)
-	for _, pu := range Player.Units {
-		if pu != nil && pu.IsSummoned() && pu.IsGarrisoner() && pu.IsAlive() {
-			takenGarrisons = append(takenGarrisons, pu.Lane)
-		}
-	}
-	if unit.Values.ActRange > 2 && Bases[team.Ally].Kind >= base.Fort && unit.Values.Role == role.Backliner {
-		var garrisonsFull = len(takenGarrisons) == 6
-		var garrisonX, garrisonY = PointAtCell(0.5, 4)
-		var shape = geometry.NewRectangle(garrisonX, garrisonY, summon.Width, summon.Height, 0)
+			var dist = point.DistanceToPoint(shape.X, shape.Y, mx, my)
+			if !garrisonsFull && dist < smallestDist && dist < TileSize*1.5 {
+				smallestDist = dist
+				hoverShape = shape
+				atLane = lane.Garrison1
 
-		var dist = point.DistanceToPoint(shape.X, shape.Y, mx, my)
-		if !garrisonsFull && dist < smallestDist && dist < TileSize*1.5 {
-			smallestDist = dist
-			hoverShape = shape
-			atLane = lane.Garrison1
-
-			for i := from; i >= to; i-- {
-				if !collection.Contains(takenGarrisons, lane.Enum(i)) {
-					atLane = lane.Enum(i)
-					break
+				for i := from; i >= to; i-- {
+					if !collection.Contains(takenGarrisons, lane.Enum(i)) {
+						atLane = lane.Enum(i)
+						break
+					}
 				}
 			}
-		}
 
-		var garrColBg = color.RGBA(0, 255, 0, 80)
-		var garrCol = palette.Green
-		if garrisonsFull {
-			garrColBg = color.RGBA(255, 0, 0, 80)
-			garrCol = palette.Red
-		}
-		View.DrawShape(shape.X, shape.Y, shape.Width, shape.Height, 0, 0, garrColBg, geometry.Area{})
-		h.Highlight(View, shape, garrCol)
-	}
-
-	if hoverShape != (geometry.Shape{}) {
-		h.Highlight(View, hoverShape, palette.White)
-		targetX, targetY = hoverShape.X, hoverShape.Y
-
-		if click || drop {
-			h.SummonIndex = -1
-			Units = append(Units, unit)
-			unit.Lane = atLane
-
-			switch unit.Values.Role {
-			case role.Griefer, role.Supplier, role.Collector:
-				unit.Lane++
+			var garrColBg = color.RGBA(0, 255, 0, 80)
+			var garrCol = palette.Green
+			if garrisonsFull {
+				garrColBg = color.RGBA(255, 0, 0, 80)
+				garrCol = palette.Red
 			}
-			unit.PrepareSpawn()
-			PlaySound(sound.Whistle)
+			View.DrawShape(shape.X, shape.Y, shape.Width, shape.Height, 0, 0, garrColBg, geometry.Area{})
+			h.Highlight(View, shape, garrCol)
+		}
+
+		if hoverShape != (geometry.Shape{}) {
+			h.Highlight(View, hoverShape, palette.White)
+			targetX, targetY = hoverShape.X, hoverShape.Y
+
+			if click || drop {
+				h.SummonIndex = -1
+				Units = append(Units, unit)
+				unit.Lane = atLane
+
+				switch unit.Values.Role {
+				case role.Griefer, role.Supplier, role.Collector:
+					unit.Lane++
+				}
+				unit.PrepareSpawn()
+				PlaySound(sound.Whistle)
+			}
 		}
 	}
 
@@ -636,7 +639,7 @@ func (h *HUD) UpdateScore() {
 		h.Coins.X, h.Coins.Y = h.Top.X, h.Top.Y-9
 	case screen.StoryMap:
 		var area = gui.AreaHUD(0, 0, h.Coins.Width, h.Coins.Height)
-		h.Coins.X, h.Coins.Y = area.X+TileSize*1.15, area.Y+TileSize*0.8
+		h.Coins.X, h.Coins.Y = area.X+TileSize*5.65, area.Y+TileSize*0.8
 	}
 
 	h.Coins.Text = CoinsText.Set(Tags[icon.Coins], Player.Coins)

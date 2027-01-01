@@ -6,6 +6,7 @@ import (
 	"game/code/constants/entrance"
 	"game/code/constants/garrison"
 	"game/code/constants/lane"
+	"game/code/constants/popup"
 	"game/code/constants/state"
 	"game/code/constants/team"
 	"game/code/constants/zone"
@@ -18,7 +19,6 @@ import (
 	"pure-game-kit/packages/input/mouse/cursor"
 	"pure-game-kit/packages/utility/collection"
 	"pure-game-kit/packages/utility/color"
-	"pure-game-kit/packages/utility/color/palette"
 	"pure-game-kit/packages/utility/number"
 	"pure-game-kit/packages/utility/text"
 	"pure-game-kit/packages/utility/time"
@@ -92,7 +92,7 @@ func InitScene() {
 //=================================================================
 
 func UpdateScene() {
-	if keyboard.IsKeyJustPressed(key.Space) {
+	if keyboard.IsKeyJustPressed(key.Space) && Popup == popup.NONE {
 		if TimeScale != 0 {
 			TimeScale = 0
 		} else {
@@ -167,7 +167,7 @@ func UpdateScene() {
 				var hb = u.Hitbox()
 				hb.Height += 8
 				u.HealthBar.Update(hb, u.Health, u.Values.MaxHealth, u.Mask)
-				u.drawDisables()
+				u.drawEffects()
 			}
 		}
 	}
@@ -209,10 +209,6 @@ func DeltaTimeScaled() float32 {
 }
 
 // private ========================================================
-
-var highlightCursorColors = map[int]uint{
-	cursor.Arrow: palette.LightGray, cursor.Hand: palette.White, cursor.NotAllowed: palette.Red,
-}
 
 func mirrorGarrisonLanes() {
 	for i := lane.Garrison1; i < lane.GarrisonPlus3+1; i++ {

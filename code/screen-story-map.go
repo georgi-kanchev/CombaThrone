@@ -63,13 +63,6 @@ func UpdateStoryMap() {
 	gui.Scale = View.Zoom
 	gui.ScaleNinePatches = gui.Scale
 
-	UpdateStory()
-	if storyText.Get() == "" {
-		SceneHUD.UpdateBack()
-		SceneHUD.UpdateScore()
-		SceneHUD.UpdateFront()
-	}
-
 	var hovered, cur = geometry.Shape{}, progress.Start
 	for i := progress.Tutorial; i <= progress.Underground; i++ {
 		var p = storyMapProgressPoints[i]
@@ -99,6 +92,20 @@ func UpdateStoryMap() {
 		SceneHUD.Highlight(View, hovered, palette.Red)
 		mouse.SetCursor(cursor.NotAllowed)
 	}
+
+	UpdateStory()
+	if storyText.Get() == "" {
+		for i := range 4 {
+			var x, y = SceneHUD.PickupSlotPosition(i)
+			x, y = View.PointFromView(SceneHUD.View, x, y)
+			View.DrawShape(x, y, 5, 5, 0, 0, color.RGB(154, 133, 113), geometry.Area{})
+			View.DrawShape(x, y, 3, 3, 0, 0, color.RGB(61, 37, 59), geometry.Area{})
+		}
+		SceneHUD.UpdateBack()
+		SceneHUD.UpdateScore()
+		SceneHUD.UpdateFront()
+	}
+
 }
 
 func ProgressOnMap() {

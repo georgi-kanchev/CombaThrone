@@ -40,7 +40,8 @@ var Behaviors = map[char.Enum]func(self *Unit){
 	char.Dummy: func(self *Unit) {
 		switch self.State {
 		case state.DyingStart:
-			self.State = state.Idling
+			self.LastState = state.Idling
+			self.State = state.HurtStart
 			self.Health = 1
 		case state.Summoned:
 			self.X, self.Y = TileSize*5, -TileSize*6

@@ -60,6 +60,8 @@ type Unit struct {
 	LastX, LastY, MoveSpeedX float32
 	ActTimer, HurtTimer      float32 // negative values can be used for "time since last"
 	LastState                state.Enum
+
+	TutorialForbidSummon bool
 }
 
 var Units []*Unit = make([]*Unit, 0, 16)
@@ -317,7 +319,8 @@ func (u *Unit) AffectHealth(value int, particles bool, hurtBy *Unit) {
 }
 
 func (u *Unit) ApplyEffect(effect e.Enum) {
-	if effect == e.NONE || (effect != e.Dead && !u.IsAlive()) || u.Character == char.Dummy {
+	var exceptions = effect != e.Dead && effect != e.Tutorial2
+	if effect == e.NONE || (exceptions && !u.IsAlive()) || u.Character == char.Dummy {
 		return
 	}
 
@@ -885,7 +888,7 @@ func (u *Unit) draw() {
 	View.DrawObject(&u.Object)
 	u.Width = crop.Width
 }
-func (u *Unit) drawDisables() {
+func (u *Unit) drawEffects() {
 	if u.HealthBar != nil {
 		u.EffectsLabel.X, u.EffectsLabel.Y = u.HealthBar.Background.X, u.HealthBar.Background.Y-9
 		u.EffectsLabel.Mask = u.Mask
@@ -896,8 +899,8 @@ func (u *Unit) drawDisables() {
 
 		u.EffectsDynamic.Set()
 		for _, k := range u.EffectsKeysSorted {
-			if e.Enum(k) == e.Tutorial {
-				continue // hardcode no indicator above unit for tutorial speed, only on hover
+			if e.Enum(k) == e.Tutorial1 || e.Enum(k) == e.Tutorial2 {
+				continue // hardcode no indicator above unit for tutorial effects, only on hover
 			}
 			u.EffectsDynamic.Append(u.Effects[e.Enum(k)].EffectIconText)
 

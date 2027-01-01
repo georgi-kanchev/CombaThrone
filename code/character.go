@@ -109,7 +109,7 @@ func InitCharacters() {
 		"🌗🟨"+Tags[icon.Plus]+"20 "+Tags[icon.Speed]+"speed⬜ when 🟧"+Tags[icon.Collector]+"empty handed⬜.", nil, nil)
 	Characters[char.Fisherman] = NewCharacter(geometry.NewRoundedRectangle(-4, 6, 20, 35, 0, 1),
 		Values{Name: "Fisherman", Wage: 20, Role: role.Griefer, MoveSpeed: 15, ActTimer: 15.0, ReviveTimer: 20.0},
-		"Hooks up ⬜a lane a 🌗🟨"+Tags[icon.Speed]+"passing by 🟥"+Tags[icon.Unit]+"enemy⬜.", nil, nil)
+		"Hooks a 🌗🟨"+Tags[icon.Speed]+"passing by 🟥"+Tags[icon.Unit]+"enemy⬜ up a lane.", nil, nil)
 	Characters[char.Horse] = NewCharacter(geometry.NewRoundedRectangle(0, 8, 48, 32, 0, 0.5),
 		Values{Name: "Horse", Wage: 20, Role: role.Supplier, MoveSpeed: 60, ActPoints: 20, ActRange: 3, ReviveTimer: 20.0},
 		"🟧"+Tags[icon.Supplier]+"Speeds up 🌗🟧"+Tags[icon.Range]+"nearby 🟩"+Tags[icon.Unit]+"allies⬜.", nil, nil)
